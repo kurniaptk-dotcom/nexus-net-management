@@ -47,7 +47,13 @@ import {
 } from "../lib/incentives";
 import { initialPersonilList, initialLeads } from "../data/mockData";
 
-export default function DispatchTaskModal({
+// Wrapper: hooks live in DispatchTaskModalContent so they always run in the same order.
+export default function DispatchTaskModal(props) {
+  if (!props.isOpen) return null;
+  return <DispatchTaskModalContent {...props} />;
+}
+
+function DispatchTaskModalContent({
   isOpen,
   onClose,
   initialData = {},
@@ -57,8 +63,6 @@ export default function DispatchTaskModal({
   timList = [],
   taskList = [],
 }) {
-  if (!isOpen) return null;
-
   // Tim teknisi gabungan (dari DB atau default jika kosong)
   const availableTeams = useMemo(() => {
     if (Array.isArray(timList) && timList.length > 0) return timList;

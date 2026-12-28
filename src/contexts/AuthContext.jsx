@@ -2,6 +2,9 @@ import { createContext, useContext, useState, useEffect } from "react";
 import { supabase, createUnpersistedClient } from "../lib/supabase";
 
 const AuthContext = createContext(null);
+const IS_DEMO_MODE =
+  typeof import.meta !== "undefined" &&
+  import.meta.env?.VITE_ENABLE_DEMO_MODE === "true";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -53,16 +56,22 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     console.log('[AUTH] Checking session...');
-    const cachedDemo = localStorage.getItem("nexus_demo_session");
-    if (cachedDemo) {
-      try {
-        const parsed = JSON.parse(cachedDemo);
-        if (parsed.user && parsed.profile) {
-          setUser(parsed.user);
-          setProfile(parsed.profile);
-          setLoading(false);
-        }
-      } catch (e) {}
+    let cachedDemo = null;
+    if (IS_DEMO_MODE) {
+      cachedDemo = localStorage.getItem("nexus_demo_session");
+      if (cachedDemo) {
+        try {
+          const parsed = JSON.parse(cachedDemo);
+          if (parsed.user && parsed.profile) {
+            setUser(parsed.user);
+            setProfile(parsed.profile);
+            setLoading(false);
+          }
+        } catch (e) {}
+      }
+    } else {
+      // Production mode: purge any forged or stale demo session
+      localStorage.removeItem("nexus_demo_session");
     }
 
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -83,7 +92,8 @@ export function AuthProvider({ children }) {
       if (session?.user) {
         setUser(session.user);
         fetchProfile(session.user.id);
-      } else if (!localStorage.getItem("nexus_demo_session")) {
+      } else if (!(IS_DEMO_MODE && localStorage.getItem("nexus_demo_session"))) {
+        setUser(null);
         setProfile(null);
         setLoading(false);
       }
@@ -264,9 +274,13 @@ export function AuthProvider({ children }) {
       }
       return res.data;
     } catch (err) {
-      console.warn("[AUTH] Cloud login failed, falling back to local demo profile:", err.message);
+      // Hanya izinkan fallback sesi demo lokal jika VITE_ENABLE_DEMO_MODE=true secara eksplisit
+      if (!IS_DEMO_MODE) {
+        throw err;
+      }
 
-      // 2. Graceful fallback untuk akun demo saat offline atau belum terdaftar di Auth Supabase
+      console.warn("[AUTH] Cloud login failed in DEMO mode, falling back to local demo profile:", err.message);
+
       if (cleanEmail === "admin@nexus.net" || cleanEmail === "demo_admin@nexus.net") {
         const demoUser = { id: "demo-admin-id", email: cleanEmail, user_metadata: { full_name: "Nexus Admin" } };
         const demoProf = { id: "demo-admin-id", email: cleanEmail, full_name: "Nexus Admin", role: "admin" };

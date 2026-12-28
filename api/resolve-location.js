@@ -31,8 +31,34 @@ export default async function handler(req, res) {
       }
     }
 
-    // 2. Jika merupakan Google Maps shortlink (maps.app.goo.gl atau goo.gl/maps), ikuti redirect
-    const response = await fetch(inputUrl, {
+    // 2. Validasi whitelist domain Google Maps untuk mencegah SSRF
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(inputUrl);
+    } catch {
+      return res.status(400).json({ success: false, error: "Format URL tidak valid." });
+    }
+
+    const ALLOWED_HOSTS = new Set([
+      "maps.app.goo.gl",
+      "goo.gl",
+      "maps.google.com",
+      "www.google.com",
+      "google.com",
+      "maps.google.co.id",
+      "www.google.co.id",
+    ]);
+
+    const hostname = parsedUrl.hostname.toLowerCase();
+    if (parsedUrl.protocol !== "https:" || !ALLOWED_HOSTS.has(hostname)) {
+      return res.status(400).json({
+        success: false,
+        error: "Hanya tautan HTTPS dari Google Maps yang diperbolehkan.",
+      });
+    }
+
+    // 3. Jika merupakan Google Maps shortlink (maps.app.goo.gl atau goo.gl/maps), ikuti redirect
+    const response = await fetch(parsedUrl.toString(), {
       method: "HEAD",
       redirect: "follow",
       headers: {

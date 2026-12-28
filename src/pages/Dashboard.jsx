@@ -677,8 +677,8 @@ export default function Dashboard() {
           </div>
 
           {/* Right: Filter Buttons & Refresh in 1 compact row */}
-          <div className="flex items-center justify-between sm:justify-end gap-2 max-w-full">
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 max-w-full">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto max-w-full">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 w-full sm:w-auto min-w-0 max-w-full">
               <div className="flex items-center gap-1 bg-gray-50/90 p-1 rounded-xl border border-gray-200/70 shrink-0">
                 <button
                   onClick={() => setTimeFilter("ALL")}
@@ -831,23 +831,25 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <button
-              onClick={handleRefresh}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors cursor-pointer shadow-2xs shrink-0"
-              title="Segarkan Tampilan"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-gray-500" />
-              <span className="hidden sm:inline">Segarkan</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={handleRefresh}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors cursor-pointer shadow-2xs shrink-0"
+                title="Segarkan Tampilan"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-gray-500" />
+                <span className="hidden sm:inline">Segarkan</span>
+              </button>
 
-            <button
-              onClick={handleReloadLatestRealData}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-xl border border-red-200 transition-colors cursor-pointer shadow-2xs shrink-0"
-              title="Bersihkan seluruh data lama & cache browser"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-red-600" />
-              <span>Kosongkan Data / Reset Cache</span>
-            </button>
+              <button
+                onClick={handleReloadLatestRealData}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-xl border border-red-200 transition-colors cursor-pointer shadow-2xs shrink-0"
+                title="Bersihkan seluruh data lama & cache browser"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-red-600" />
+                <span>Kosongkan Data / Reset Cache</span>
+              </button>
+            </div>
           </div>
         </div>
 

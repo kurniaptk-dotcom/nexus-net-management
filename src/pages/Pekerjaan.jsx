@@ -477,6 +477,8 @@ export default function Pekerjaan() {
   const [quickFilter, setQuickFilter] = useState("ALL");
   const [viewMode, setViewMode] = useState("kanban");
   const [mobileKanbanCol, setMobileKanbanCol] = useState("ALL");
+  const KANBAN_PAGE_SIZE = 20;
+  const [kanbanLimits, setKanbanLimits] = useState({});
   const [activeTab, setActiveTab] = useState("pekerjaan");
   const [searchPemutusan, setSearchPemutusan] = useState("");
   const [showAddPemutusanModal, setShowAddPemutusanModal] = useState(false);
@@ -1196,25 +1198,48 @@ export default function Pekerjaan() {
                         </div>
                       </div>
 
-                      {/* Cards */}
+                      {/* Cards (paginated per column to keep DOM fast) */}
                       <div className="p-3 space-y-3">
-                        {colItems.map((item) => (
-                          <KanbanCard
-                            key={item.id}
-                            item={item}
-                            onEdit={handleEdit}
-                            onDelete={handleDelete}
-                            onDragStart={handleDragStart}
-                            onDragEnd={handleDragEnd}
-                            onViewEvidence={setViewEvidenceTask}
-                            onSendWaSpk={handleSendWaSpk}
-                            onCompleteTask={setCompletingTask}
-                            onViewTimeline={setTimelineTask}
-                            onReschedule={setRescheduleTask}
-                            onNotifyCustomerWa={handleNotifyCustomerWa}
-                            teamWorkloadMap={teamWorkloadMap}
-                          />
-                        ))}
+                        {(() => {
+                          const limit = kanbanLimits[col.key] || KANBAN_PAGE_SIZE;
+                          const visibleItems = colItems.slice(0, limit);
+                          const remainingCount = colItems.length - visibleItems.length;
+                          return (
+                            <>
+                              {visibleItems.map((item) => (
+                                <KanbanCard
+                                  key={item.id}
+                                  item={item}
+                                  onEdit={handleEdit}
+                                  onDelete={handleDelete}
+                                  onDragStart={handleDragStart}
+                                  onDragEnd={handleDragEnd}
+                                  onViewEvidence={setViewEvidenceTask}
+                                  onSendWaSpk={handleSendWaSpk}
+                                  onCompleteTask={setCompletingTask}
+                                  onViewTimeline={setTimelineTask}
+                                  onReschedule={setRescheduleTask}
+                                  onNotifyCustomerWa={handleNotifyCustomerWa}
+                                  teamWorkloadMap={teamWorkloadMap}
+                                />
+                              ))}
+                              {remainingCount > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setKanbanLimits((prev) => ({
+                                      ...prev,
+                                      [col.key]: (prev[col.key] || KANBAN_PAGE_SIZE) + KANBAN_PAGE_SIZE,
+                                    }))
+                                  }
+                                  className="w-full py-2.5 px-3 text-xs font-bold text-[#0D1B4A] bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors cursor-pointer shadow-2xs"
+                                >
+                                  Muat +{Math.min(KANBAN_PAGE_SIZE, remainingCount)} lagi ({remainingCount} tersisa)
+                                </button>
+                              )}
+                            </>
+                          );
+                        })()}
                         {colItems.length === 0 && (
                           <div className="py-8 px-3 text-center rounded-2xl border border-dashed border-slate-200/90 bg-white/70 space-y-2.5">
                             <div className={`w-10 h-10 rounded-2xl mx-auto flex items-center justify-center ${EMPTY_STATE_CONFIG[col.key]?.bg || "bg-slate-50"}`}>

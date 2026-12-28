@@ -1967,21 +1967,21 @@ export default function TeknisiDashboard() {
             {/* Grafik Kiri: Status Pekerjaan */}
             <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
               {/* Header Chart */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <PieChart className="w-4 h-4" />
                   </div>
-                  <h3 className="font-extrabold text-sm text-slate-900">
+                  <h3 className="font-extrabold text-sm text-slate-900 whitespace-nowrap">
                     Status Pekerjaan
                   </h3>
                 </div>
 
-                <div className="relative">
+                <div className="relative max-w-full">
                   <select
                     value={dashboardStatusPeriod}
                     onChange={(e) => setDashboardStatusPeriod(e.target.value)}
-                    className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1 pr-6 outline-none cursor-pointer hover:border-slate-300 appearance-none shadow-2xs"
+                    className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1 pr-6 outline-none cursor-pointer hover:border-slate-300 appearance-none shadow-2xs max-w-full"
                   >
                     <option value="CURRENT_MONTH">{currentMonthLabel} (Bulan Ini)</option>
                     <option value="PREV_MONTH">{prevMonthLabel} (Bulan Lalu)</option>

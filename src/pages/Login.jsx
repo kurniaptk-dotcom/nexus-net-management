@@ -221,7 +221,8 @@ export default function Login() {
               )}
             </button>
 
-            {/* Quick Demo Fill Buttons for Presentations */}
+            {/* Quick Demo Fill Buttons for Presentations (only when VITE_ENABLE_DEMO_MODE=true) */}
+            {import.meta.env?.VITE_ENABLE_DEMO_MODE === "true" && (
             <div className="pt-3 border-t border-gray-100">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-[11px] font-semibold text-gray-500">Akses Cepat Demo / Presentasi:</span>
@@ -286,6 +287,7 @@ export default function Login() {
                 <span>Muat / Reset Data Demo Lengkap</span>
               </button>
             </div>
+            )}
           </form>
         </div>
 

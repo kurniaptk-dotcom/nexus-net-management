@@ -13,9 +13,13 @@ import {
 import { createWhatsAppUrl, getRescheduleCustomerWaTemplate } from "../lib/whatsapp";
 import { showToast } from "../lib/toast";
 
-export default function RescheduleModal({ task, isOpen, onClose, onConfirm, timList = [] }) {
-  if (!isOpen || !task) return null;
+// Wrapper: hooks live in RescheduleModalContent so they always run in the same order.
+export default function RescheduleModal(props) {
+  if (!props.isOpen || !props.task) return null;
+  return <RescheduleModalContent {...props} />;
+}
 
+function RescheduleModalContent({ task, onClose, onConfirm, timList = [] }) {
   const now = new Date();
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const defaultDateStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
