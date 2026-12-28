@@ -83,6 +83,8 @@ export default function PelangganRadius() {
 
   // Toast
   const [toast, setToast] = useState({ show: false, message: "", type: "info" });
+  const PAGE_SIZE = 30;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const triggerToast = (message, type = "info") => {
     setToast({ show: true, message, type });
     setTimeout(() => setToast((prev) => ({ ...prev, show: false })), 4000);
@@ -450,7 +452,7 @@ export default function PelangganRadius() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredList.map((cust) => {
+                  {filteredList.slice(0, visibleCount).map((cust) => {
                     const cleanPhone = formatPhoneForWa(cust.telepon);
                     return (
                       <tr key={cust.id} className="hover:bg-slate-50/80 transition-colors">
@@ -561,7 +563,7 @@ export default function PelangganRadius() {
 
             {/* Mobile Card View */}
             <div className="lg:hidden p-3 sm:p-4 space-y-3">
-              {filteredList.map((cust) => {
+              {filteredList.slice(0, visibleCount).map((cust) => {
                 const cleanPhone = formatPhoneForWa(cust.telepon);
                 return (
                   <div
@@ -655,6 +657,21 @@ export default function PelangganRadius() {
                 );
               })}
             </div>
+
+            {filteredList.length > visibleCount && (
+              <div className="px-4 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span className="text-xs text-slate-500">
+                  Menampilkan <b>{Math.min(visibleCount, filteredList.length)}</b> dari <b>{filteredList.length}</b> pelanggan
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="px-4 py-2 text-xs font-bold text-[#0D1B4A] bg-white hover:bg-slate-100 border border-slate-200 rounded-xl shadow-2xs transition-colors cursor-pointer"
+                >
+                  Muat +{Math.min(PAGE_SIZE, filteredList.length - visibleCount)} lagi ({filteredList.length - visibleCount} tersisa)
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

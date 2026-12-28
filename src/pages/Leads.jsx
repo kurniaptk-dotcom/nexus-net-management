@@ -133,6 +133,8 @@ export default function Leads() {
   const [filterSumber, setFilterSumber] = useState("ALL");
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [viewMode, setViewMode] = useState("grid");
+  const PAGE_SIZE = 30;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [deleteTargetLead, setDeleteTargetLead] = useState(null);
@@ -564,7 +566,7 @@ export default function Leads() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {filtered.map((item) => {
+                {filtered.slice(0, visibleCount).map((item) => {
                   const feas = getFeasibilityInfo(item.jarak_odp);
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
@@ -707,7 +709,7 @@ export default function Leads() {
       ) : (
         /* Grid Cards View */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-          {filtered.map((item) => (
+          {filtered.slice(0, visibleCount).map((item) => (
             <div
               key={item.id}
               className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 hover:shadow-lg hover:shadow-gray-200/50 transition-all group flex flex-col justify-between"
@@ -911,6 +913,22 @@ export default function Leads() {
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Load More Pagination */}
+      {filtered.length > visibleCount && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2">
+          <span className="text-xs text-gray-500">
+            Menampilkan <b>{Math.min(visibleCount, filtered.length)}</b> dari <b>{filtered.length}</b> leads
+          </span>
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            className="px-4 py-2 text-xs font-bold text-[#0D1B4A] bg-white hover:bg-slate-50 border border-slate-200 rounded-xl shadow-2xs transition-colors cursor-pointer"
+          >
+            Muat +{Math.min(PAGE_SIZE, filtered.length - visibleCount)} lagi ({filtered.length - visibleCount} tersisa)
+          </button>
         </div>
       )}
 

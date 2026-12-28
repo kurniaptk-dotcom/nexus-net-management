@@ -86,6 +86,8 @@ export default function Gangguan() {
 
   const [search, setSearch] = useState("");
   const [filterHasil, setFilterHasil] = useState("ALL");
+  const PAGE_SIZE = 30;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
@@ -498,7 +500,7 @@ export default function Gangguan() {
               <p className="text-xs text-gray-400 mt-1">Coba gunakan kata kunci pencarian yang lain.</p>
             </div>
           ) : (
-            filtered.map((item, index) => {
+            filtered.slice(0, visibleCount).map((item, index) => {
               const badge = getStatusBadge(item.hasilFU);
               const waUrl = formatWaLink(item.kontak, item.nama, item.keterangan);
 
@@ -626,7 +628,7 @@ export default function Gangguan() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((item, index) => {
+                filtered.slice(0, visibleCount).map((item, index) => {
                   const badge = getStatusBadge(item.hasilFU);
                   const waUrl = formatWaLink(item.kontak, item.nama, item.keterangan);
 
@@ -749,9 +751,20 @@ export default function Gangguan() {
 
         {/* Table Footer info */}
         <div className="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
-          <span>
-            Menampilkan <b>{filtered.length}</b> dari <b>{data.length}</b> data gangguan
-          </span>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span>
+              Menampilkan <b>{Math.min(visibleCount, filtered.length)}</b> dari <b>{filtered.length}</b> data gangguan
+            </span>
+            {filtered.length > visibleCount && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                className="px-3 py-1.5 text-xs font-bold text-[#0D1B4A] bg-white hover:bg-slate-100 border border-slate-200 rounded-lg shadow-2xs transition-colors cursor-pointer"
+              >
+                Muat +{Math.min(PAGE_SIZE, filtered.length - visibleCount)} lagi ({filtered.length - visibleCount} tersisa)
+              </button>
+            )}
+          </div>
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Aman: {stats.aman}
