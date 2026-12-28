@@ -3,7 +3,6 @@ import { showToast } from "../lib/toast";
 import {
   X,
   HardHat,
-  Send,
   Phone,
   MapPin,
   Calendar,
@@ -15,11 +14,9 @@ import {
   Copy,
   ExternalLink,
   MessageCircle,
-  Wifi,
   XCircle,
   Wrench,
   Navigation,
-  FileText,
   User,
   Info,
   ClipboardCheck,
@@ -42,7 +39,6 @@ import { enrichOdpWithPortUtilization } from "../lib/odpUtilization";
 import { usePersistState } from "../hooks/usePersistState";
 import {
   KOMISI_PEKERJAAN_MASTER,
-  getDefaultWorkItemsForTask,
   calculateKomisiItemsTotal,
 } from "../lib/incentives";
 import { initialPersonilList, initialLeads } from "../data/mockData";

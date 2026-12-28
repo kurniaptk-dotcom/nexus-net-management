@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { showToast } from "../lib/toast";
-import { Download, X, Smartphone, WifiOff } from "lucide-react";
+import { Download, X, WifiOff } from "lucide-react";
 
 export default function InstallPWA() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);

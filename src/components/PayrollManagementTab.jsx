@@ -1,20 +1,13 @@
 import { useState, useMemo } from "react";
 import {
   Wallet,
-  Coins,
-  DollarSign,
-  Calendar,
   FileSpreadsheet,
-  Edit2,
   Receipt,
   Send,
   CheckCircle2,
   SlidersHorizontal,
-  Plus,
   X,
   Save,
-  RotateCcw,
-  Building2,
   Users,
 } from "lucide-react";
 import { formatRupiah, DEFAULT_INCENTIVE_CONFIG } from "../lib/incentives";

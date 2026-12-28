@@ -21,7 +21,6 @@ import {
   Target,
   ArrowLeft,
   Users,
-  AlertTriangle,
 } from "lucide-react";
 import { odpOdcList, odcMasterList, initialPelangganRadius } from "../data/mockData";
 import unifiedOdpOdc from "../data/unifiedOdpOdc.json";

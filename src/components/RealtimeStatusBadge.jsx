@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { Radio, Wifi, WifiOff, RefreshCw, CheckCircle2, AlertCircle, Database, CloudUpload, ArrowUpDown, Loader2 } from "lucide-react";
+import { Radio, Wifi, WifiOff, RefreshCw, Database, CloudUpload, ArrowUpDown, Loader2 } from "lucide-react";
 import { useRealtimeStatus, usePersistState } from "../hooks/usePersistState";
 import { countPendingOfflinePhotos, flushPendingOfflineEvidence } from "../lib/offlineSyncQueue";
 import { syncAllOperationalData } from "../lib/cloudSync";

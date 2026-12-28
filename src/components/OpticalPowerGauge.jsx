@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Gauge, CheckCircle2, AlertTriangle, AlertCircle, HelpCircle } from "lucide-react";
+import { CheckCircle2, AlertTriangle, AlertCircle, HelpCircle } from "lucide-react";
 
 /**
  * Evaluasi standar kualitas redaman FTTH GPON (dBm)

@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
           if (!merged.tim && user?.user_metadata?.tim) {
             merged.tim = user.user_metadata.tim;
           }
-        } catch (e) {
+        } catch  {
           // ignore
         }
         if (merged.email === 'ais@nexus.net') {
@@ -67,7 +67,7 @@ export function AuthProvider({ children }) {
             setProfile(parsed.profile);
             setLoading(false);
           }
-        } catch (e) {}
+        } catch  {}
       }
     } else {
       // Production mode: purge any forged or stale demo session
@@ -174,7 +174,7 @@ export function AuthProvider({ children }) {
                   role: role === "admin" ? "admin" : "user",
                 };
                 await supabase.from("profiles").upsert(payload);
-              } catch (e) {}
+              } catch  {}
 
               try {
                 localStorage.setItem(
@@ -186,7 +186,7 @@ export function AuthProvider({ children }) {
                     updatedAt: new Date().toISOString(),
                   })
                 );
-              } catch (e) {}
+              } catch  {}
 
               return { user: loginRes.data.user, isExisting: true, recovered: true };
             }
@@ -236,7 +236,7 @@ export function AuthProvider({ children }) {
             updatedAt: new Date().toISOString(),
           })
         );
-      } catch (e) {
+      } catch  {
         // ignore
       }
     }
@@ -305,7 +305,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("nexus_demo_session");
     try {
       await supabase.auth.signOut();
-    } catch (e) {}
+    } catch  {}
     setUser(null);
     setProfile(null);
   }
@@ -360,7 +360,7 @@ export function AuthProvider({ children }) {
           updatedAt: new Date().toISOString(),
         })
       );
-    } catch (e) {
+    } catch  {
       // ignore
     }
 

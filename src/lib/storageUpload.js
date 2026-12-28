@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js";
+import { storageService } from "../services/index.js";
 
 export const EVIDENCE_BUCKET = "evidence-photos";
 
@@ -63,23 +63,13 @@ export async function uploadEvidencePhoto(fileOrDataUrl, folder = "evidence", fi
   const filePath = `${folder}/${cleanPrefix}_${timestamp}_${randomStr}.${fileExt}`;
 
   try {
-    const { data, error } = await supabase.storage
-      .from(EVIDENCE_BUCKET)
-      .upload(filePath, blob, {
-        contentType: blob.type || "image/jpeg",
-        upsert: true,
-      });
-
-    if (error) {
-      console.warn("Supabase Storage upload info (fallback ke local data):", error.message);
-      return fileOrDataUrl;
-    }
-
-    // Dapatkan URL publik dari file yang berhasil diunggah
-    const { data: publicData } = supabase.storage.from(EVIDENCE_BUCKET).getPublicUrl(data.path);
-    return publicData?.publicUrl || fileOrDataUrl;
+    const publicUrl = await storageService.uploadFile(filePath, blob, {
+      bucket: EVIDENCE_BUCKET,
+      contentType: blob.type || "image/jpeg",
+    });
+    return publicUrl || fileOrDataUrl;
   } catch (err) {
-    console.warn("Storage upload exception (fallback ke local data):", err);
+    console.warn("Storage upload fallback ke local data:", err?.message || err);
     return fileOrDataUrl;
   }
 }

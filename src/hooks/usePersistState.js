@@ -612,7 +612,7 @@ export function usePersistState(key, initialValue) {
             return prev;
           });
         }
-      } catch (e) {
+      } catch  {
         // Abaikan kegagalan polling periodik di background
       }
     };

@@ -6,11 +6,10 @@ import {
   HardHat,
   RotateCcw,
   AlertTriangle,
-  Send,
   CheckCircle2,
   MessageCircle,
 } from "lucide-react";
-import { createWhatsAppUrl, getRescheduleCustomerWaTemplate } from "../lib/whatsapp";
+import { createWhatsAppUrl } from "../lib/whatsapp";
 import { showToast } from "../lib/toast";
 
 // Wrapper: hooks live in RescheduleModalContent so they always run in the same order.

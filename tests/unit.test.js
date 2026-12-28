@@ -5,8 +5,6 @@ import {
   generateSpkNumber,
   formatSpkWaText,
   getTeamWorkload,
-  TASK_TYPES,
-  formatPhoneWa,
 } from "../src/lib/spkGenerator.js";
 
 import {
@@ -18,13 +16,11 @@ import {
 
 import {
   extractPortNumber,
-  getOdpPortMap,
   checkPortCollision,
 } from "../src/lib/portCollision.js";
 
 import { syncCustomerOnTaskCompletion } from "../src/lib/customerPortLifecycle.js";
 import {
-  createWhatsAppUrl,
   getRescheduleCustomerWaTemplate,
   getCustomerStatusUpdateWaTemplate,
 } from "../src/lib/whatsapp.js";

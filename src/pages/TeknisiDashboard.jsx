@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
 import {
-  HardHat,
   Wrench,
   CheckCircle2,
   Clock,
@@ -11,7 +10,6 @@ import {
   Wifi,
   WifiOff,
   AlertTriangle,
-  Users,
   Search,
   Check,
   X,
@@ -26,40 +24,25 @@ import {
   TrendingUp,
   FileCheck,
   ClipboardList,
-  Sparkles,
-  Share2,
   Coins,
   Wallet,
   Award,
   Printer,
   Settings,
   Target,
-  FileText,
   RotateCcw,
-  Star,
-  Info,
   Camera,
-  Image as ImageIcon,
-  Trash2,
-  Eye,
-  Upload,
-  Network,
   PhoneCall,
-  BookOpen,
   ShieldCheck,
-  HelpCircle,
   Activity,
   Signal,
-  Zap,
   AlertCircle,
   Calendar,
   Gift,
   PieChart,
   Bell,
   ChevronDown,
-  ArrowUpRight,
   ArrowRight,
-  XCircle,
   RefreshCw,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
@@ -76,153 +59,32 @@ import {
   extractDbmFromKeterangan,
 } from "../lib/incentives";
 import { compressAndWatermarkImage, getCurrentLocation } from "../lib/imageCompressor";
-import { getOdpPortMap, checkPortCollision, extractPortNumber } from "../lib/portCollision";
 import BuktiLapanganModal from "../components/BuktiLapanganModal";
 import TaskCompletionModal from "../components/TaskCompletionModal";
 import { enrichOdpWithPortUtilization } from "../lib/odpUtilization";
 import { uploadTaskEvidenceBundle } from "../lib/storageUpload";
 import { syncCustomerOnTaskCompletion } from "../lib/customerPortLifecycle";
-import OpticalPowerGauge from "../components/OpticalPowerGauge";
 import Toast from "../components/Toast";
 import ConfirmModal from "../components/ConfirmModal";
 import { formatPhoneWa as formatPhoneForWa } from "../lib/spkGenerator";
 import { createWhatsAppUrl } from "../lib/whatsapp";
-import { calculateTeamPayroll, calculatePersonilPayroll } from "../lib/payroll";
+import { calculatePersonilPayroll } from "../lib/payroll";
 import SlipGajiModal from "../components/SlipGajiModal";
 import {
   getRemainingTimeToCutoff,
-  getWibTimeParts,
   evaluateReportSubmissionTime,
 } from "../lib/reportCutoff";
 import {
   getOfflineQueue,
   addToOfflineQueue,
-  removeFromOfflineQueue,
   processOfflineSyncQueue,
 } from "../lib/offlineSync";
-
-function parseRecordDate(dStr) {
-  if (!dStr) return null;
-  const s = String(dStr).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
-    const [y, m, d] = s.split("-").map(Number);
-    return new Date(y, m - 1, d);
-  }
-  const match = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
-  if (match) {
-    const day = parseInt(match[1], 10);
-    const month = parseInt(match[2], 10) - 1;
-    let year = parseInt(match[3], 10);
-    if (year < 100) year += 2000;
-    return new Date(year, month, day);
-  }
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? null : d;
-}
-
-// Format nomor telepon rapi
-function formatPhoneDisplay(phone) {
-  if (!phone) return "-";
-  const clean = phone.replace(/[^0-9]/g, "");
-  if (clean.length >= 10) {
-    return clean.replace(/(\d{4})(\d{4})(\d+)/, "$1-$2-$3");
-  }
-  return phone;
-}
-
-// Evaluasi Kualitas Redaman Optik (dBm)
-function getDbmQuality(val) {
-  const num = parseFloat(val);
-  if (isNaN(num)) return null;
-  const abs = Math.abs(num);
-  if (abs >= 15 && abs <= 22.99) {
-    return {
-      status: "PRIMA",
-      label: "Kualitas Prima (-15 s/d -22.9 dBm)",
-      color: "text-emerald-700 bg-emerald-50 border-emerald-200",
-      dot: "bg-emerald-500",
-    };
-  }
-  if (abs >= 23 && abs <= 25.99) {
-    return {
-      status: "WASPADA",
-      label: "Cukup / Waspada (-23 s/d -25.9 dBm)",
-      color: "text-amber-700 bg-amber-50 border-amber-200",
-      dot: "bg-amber-500",
-    };
-  }
-  return {
-    status: "BURUK",
-    label: "Redaman Buruk / Resiko LOS (> -26 dBm)",
-    color: "text-rose-700 bg-rose-50 border-rose-200",
-    dot: "bg-rose-500",
-  };
-}
-
-// Status Siaga Teknisi Lapangan
-const DUTY_STATUS_MAP = {
-  READY: {
-    key: "READY",
-    label: "Siap Bertugas",
-    badge: "bg-emerald-100 text-emerald-800 border-emerald-300",
-    dot: "bg-emerald-500",
-    desc: "Siap menerima penugasan & menuju lokasi pelanggan",
-  },
-  ON_SITE: {
-    key: "ON_SITE",
-    label: "Sedang di Lokasi",
-    badge: "bg-amber-100 text-amber-800 border-amber-300",
-    dot: "bg-amber-500",
-    desc: "Sedang instalasi/perbaikan di tiang atau rumah pelanggan",
-  },
-  BREAK: {
-    key: "BREAK",
-    label: "Istirahat / Off",
-    badge: "bg-slate-100 text-slate-700 border-slate-300",
-    dot: "bg-slate-400",
-    desc: "Sedang istirahat makan / sholat sementara",
-  },
-};
-
-// 4 Kolom Kanban Sesuai Mockup
-const KANBAN_COLS = [
-  {
-    key: "WAITING LIST",
-    label: "Waiting List",
-    sublabel: "Antrean Tugas",
-    iconBg: "bg-blue-600 text-white",
-    headerBg: "bg-blue-50/40",
-    badgeColor: "bg-blue-100 text-blue-800",
-    icon: Layers,
-  },
-  {
-    key: "DIJADWALKAN",
-    label: "Sedang Berjalan",
-    sublabel: "Menuju Lokasi / Proses",
-    iconBg: "bg-blue-500 text-white",
-    headerBg: "bg-blue-50/40",
-    badgeColor: "bg-blue-100 text-blue-800",
-    icon: Radio,
-  },
-  {
-    key: "SELESAI",
-    label: "Selesai Sukses",
-    sublabel: "Redaman & S/N Lengkap",
-    iconBg: "bg-emerald-600 text-white",
-    headerBg: "bg-emerald-50/40",
-    badgeColor: "bg-emerald-100 text-emerald-800",
-    icon: CheckCircle2,
-  },
-  {
-    key: "GAGAL",
-    label: "Ada Kendala",
-    sublabel: "Gagal / Reschedule",
-    iconBg: "bg-rose-500 text-white",
-    headerBg: "bg-rose-50/40",
-    badgeColor: "bg-rose-100 text-rose-800",
-    icon: AlertTriangle,
-  },
-];
+import { parseRecordDate } from "../lib/dateUtils";
+import {
+  formatPhoneDisplay,
+  getDbmQuality,
+  KANBAN_COLS,
+} from "../components/teknisi/teknisiHelpers";
 
 export default function TeknisiDashboard() {
   const { profile } = useAuth();

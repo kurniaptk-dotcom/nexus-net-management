@@ -55,7 +55,7 @@ function excelDateToDate(serial, fallback = "2026-10-01") {
   if (typeof serial === "string") {
     const s = serial.trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-    const parts = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    const parts = s.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})$/);
     if (parts) return `${parts[3]}-${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
     return fallback;
   }

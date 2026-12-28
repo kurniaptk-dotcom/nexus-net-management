@@ -1,4 +1,4 @@
-import { supabase, db } from "./supabase";
+import { supabase } from "./supabase";
 
 /**
  * Cloud Synchronization Engine (Nexus Net Management)

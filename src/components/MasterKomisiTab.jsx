@@ -7,12 +7,7 @@ import {
   Edit2,
   Trash2,
   RotateCcw,
-  CheckCircle2,
-  Layers,
-  Sparkles,
-  Info,
   X,
-  SlidersHorizontal,
   Lock,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";

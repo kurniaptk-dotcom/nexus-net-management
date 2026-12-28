@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { X, Printer, Send, CheckCircle2, ShieldCheck, Wallet, Receipt, DollarSign, Calendar, Building2, UserCheck } from "lucide-react";
+import { X, Printer, Send, CheckCircle2, ShieldCheck } from "lucide-react";
 import { formatRupiah } from "../lib/incentives";
 import { terbilangRupiah, generateWhatsAppSlipMessage } from "../lib/payroll";
 import { showToast } from "../lib/toast";

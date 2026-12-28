@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { db } from "../lib/supabase";
+import { dataService as db } from "../services/index.js";
 
 // Table mapping for each localStorage key
 const TABLE_MAP = {

@@ -5,15 +5,12 @@ import {
   Plus,
   Trash2,
   Coins,
-  ChevronDown,
   Layers,
-  Sparkles,
 } from "lucide-react";
 import {
   KOMISI_PEKERJAAN_MASTER,
   formatRupiah,
   normalizeJobCategory,
-  KATEGORI_KOMISI,
 } from "../lib/incentives";
 
 export default function WorkItemsChecklist({

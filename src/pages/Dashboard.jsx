@@ -6,32 +6,23 @@ import {
   AlertTriangle,
   Check,
   CheckCircle,
-  CheckCircle2,
-  ArrowUpRight,
   ArrowDownRight,
   ArrowRight,
   XCircle,
   Network,
   Clock,
   MessageCircle,
-  ExternalLink,
   RefreshCw,
   Users,
   Layers,
   ChevronRight,
   ChevronDown,
-  ChevronUp,
   Calendar,
   Filter,
   RotateCcw,
-  CalendarDays,
   TrendingUp,
   Wifi,
-  Activity,
-  MapPin,
   CalendarClock,
-  CalendarCheck,
-  Sparkles,
   Eye,
   EyeOff,
   Coins,
@@ -48,11 +39,8 @@ import {
   PieChart,
   Pie,
   Cell,
-  LineChart,
-  Line,
   AreaChart,
   Area,
-  ComposedChart,
 } from "recharts";
 import {
   initialTimData,
@@ -64,113 +52,8 @@ import {
 } from "../data/mockData";
 import { usePersistState } from "../hooks/usePersistState";
 import { calculateTaskIncentive, formatRupiah, MASTER_KOMISI_ITEMS } from "../lib/incentives";
-
-const PIE_COLORS = ["#0D1B4A", "#F59E0B", "#F97316", "#10B981", "#6366F1", "#EC4899"];
-
-const MONTH_OPTIONS = [
-  { value: 0, label: "Januari" },
-  { value: 1, label: "Februari" },
-  { value: 2, label: "Maret" },
-  { value: 3, label: "April" },
-  { value: 4, label: "Mei" },
-  { value: 5, label: "Juni" },
-  { value: 6, label: "Juli" },
-  { value: 7, label: "Agustus" },
-  { value: 8, label: "September" },
-  { value: 9, label: "Oktober" },
-  { value: 10, label: "November" },
-  { value: 11, label: "Desember" },
-];
-
-function parseRecordDate(dStr) {
-  if (!dStr) return null;
-  const s = String(dStr).trim();
-  // YYYY-MM-DD
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
-    const [y, m, d] = s.split("-").map(Number);
-    return new Date(y, m - 1, d);
-  }
-  // D-M-YY or DD-MM-YYYY (e.g. 21-7-26 or 21-07-2026)
-  const match = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
-  if (match) {
-    const day = parseInt(match[1], 10);
-    const month = parseInt(match[2], 10) - 1;
-    let year = parseInt(match[3], 10);
-    if (year < 100) year += 2000;
-    return new Date(year, month, day);
-  }
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? null : d;
-}
-
-function getSystemTodayStr() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function StatCard({ icon: Icon, label, value, subtext, changeType = "up", bgColor, href }) {
-  const content = (
-    <div className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 2xl:p-5 border border-slate-200/80 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/5 transition-all duration-300 group cursor-pointer relative overflow-hidden h-full flex flex-col justify-between active:scale-[0.98]">
-      <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-        <div className="flex-1 min-w-0">
-          <p className="text-[10px] sm:text-[11px] 2xl:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight line-clamp-1" title={label}>{label}</p>
-          <p className="text-lg sm:text-2xl 2xl:text-3xl font-black text-slate-900 mt-0.5 sm:mt-1 tracking-tight truncate" title={String(value)}>{value}</p>
-          {subtext && (
-            <div
-              className={`inline-flex items-center gap-1 mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full max-w-full ${
-                changeType === "up"
-                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
-                  : changeType === "down"
-                  ? "bg-rose-50 text-rose-700 border border-rose-200/70"
-                  : "bg-slate-50 text-slate-600 border border-slate-200"
-              }`}
-            >
-              {changeType === "up" ? (
-                <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-              ) : changeType === "down" ? (
-                <ArrowDownRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-              ) : null}
-              <span className="truncate">{subtext}</span>
-            </div>
-          )}
-        </div>
-        <div
-          className={`w-9 h-9 sm:w-11 sm:h-11 2xl:w-12 2xl:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 ${bgColor} group-hover:scale-105 shadow-md shadow-slate-900/10 transition-transform duration-300 ring-2 ring-white`}
-        >
-          <Icon className="w-4 h-4 sm:w-5 sm:h-5 2xl:w-6 2xl:h-6 text-white" />
-        </div>
-      </div>
-    </div>
-  );
-
-  return href ? <Link to={href} className="block h-full">{content}</Link> : content;
-}
-
-const CustomTooltip = ({ active, payload, label }) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-[#0D1B4A] text-white px-4 py-3 rounded-xl shadow-xl text-sm border border-white/10">
-        <p className="font-bold mb-1.5 text-gray-200 border-b border-white/10 pb-1">{label}</p>
-        {payload.map((item, i) => (
-          <p key={i} className="text-white/80 text-xs py-0.5 flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5">
-              <span
-                className="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: item.stroke || item.color || item.fill }}
-              />
-              <span>{item.name}:</span>
-            </span>
-            <span className="font-bold text-white text-sm">{item.value}</span>
-          </p>
-        ))}
-      </div>
-    );
-  }
-  return null;
-};
+import { MONTH_OPTIONS, parseRecordDate, getSystemTodayStr } from "../lib/dateUtils";
+import { PIE_COLORS, StatCard, CustomTooltip } from "../components/dashboard/DashboardWidgets";
 
 export default function Dashboard() {
   // Real-time persistent state synced across all tabs and components

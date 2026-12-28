@@ -20,13 +20,8 @@ import {
   UserMinus,
   ArrowUpRight,
   Phone,
-  FileText,
   X,
-  Zap,
   Camera,
-  HardHat,
-  MessageCircle,
-  Send,
   Coins,
   AlertTriangle,
   Check,
@@ -35,8 +30,6 @@ import {
   CheckCircle2,
   History,
   CalendarSync,
-  ClipboardCheck,
-  Layers,
 } from "lucide-react";
 import {
   pekerjaanList,
@@ -53,7 +46,7 @@ import CalendarView from "../components/CalendarView";
 import BuktiLapanganModal from "../components/BuktiLapanganModal";
 import DispatchTaskModal from "../components/DispatchTaskModal";
 import MasterKomisiTab from "../components/MasterKomisiTab";
-import WorkItemsChecklist from "../components/WorkItemsChecklist";
+
 import ConfirmModal from "../components/ConfirmModal";
 import TaskCompletionModal from "../components/TaskCompletionModal";
 import TicketTimelineModal from "../components/TicketTimelineModal";
@@ -65,7 +58,7 @@ import {
   formatRupiah,
 } from "../lib/incentives";
 import { syncCustomerOnTaskCompletion } from "../lib/customerPortLifecycle";
-import { generateSpkWaUrl, formatSpkWaText, formatPhoneWa } from "../lib/spkGenerator";
+import { formatSpkWaText, formatPhoneWa } from "../lib/spkGenerator";
 import { createWhatsAppUrl, getCustomerStatusUpdateWaTemplate } from "../lib/whatsapp";
 
 function notify(notif) {

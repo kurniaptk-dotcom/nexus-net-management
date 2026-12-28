@@ -1,4 +1,4 @@
-import { db } from "./supabase.js";
+import { dataService as db } from "../services/index.js";
 
 /**
  * Utilitas Otomatisasi Sinkronisasi Pelanggan Radius, Tiket Gangguan, dan Leads

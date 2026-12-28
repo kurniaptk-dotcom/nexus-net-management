@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Sparkles, RefreshCw, X, ArrowUpCircle } from "lucide-react";
+import { Sparkles, RefreshCw, X } from "lucide-react";
 
 export default function PwaUpdateToast() {
   const [hasUpdate, setHasUpdate] = useState(false);

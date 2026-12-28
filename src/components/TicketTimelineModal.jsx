@@ -7,10 +7,7 @@ import {
   Activity,
   HardHat,
   Camera,
-  Calendar,
   User,
-  ArrowRight,
-  ShieldCheck,
   FileText,
   RotateCcw,
 } from "lucide-react";

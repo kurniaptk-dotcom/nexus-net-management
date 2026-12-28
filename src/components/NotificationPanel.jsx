@@ -10,15 +10,10 @@ import {
   Trash2,
   CheckCheck,
   Clock,
-  ChevronRight,
 } from "lucide-react";
 import {
   initialNotifications,
   formatWaktuRelatif,
-  generatePekerjaanNotification,
-  generateGangguanNotification,
-  generateLeadsNotification,
-  generateNotifikasi,
 } from "../store/notificationStore";
 
 const iconMap = {

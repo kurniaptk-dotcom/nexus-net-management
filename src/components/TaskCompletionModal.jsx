@@ -11,10 +11,6 @@ import {
   ShieldCheck,
   Check,
   AlertTriangle,
-  Clock,
-  MapPin,
-  Maximize2,
-  FileText,
   UserCheck,
 } from "lucide-react";
 import OpticalPowerGauge, { evaluateDbm } from "./OpticalPowerGauge";

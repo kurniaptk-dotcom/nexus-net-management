@@ -9,15 +9,8 @@ import {
   Award,
   Coins,
   Wallet,
-  Wrench,
   CheckCircle2,
-  ShieldCheck,
-  TrendingUp,
-  Tag,
-  Briefcase,
-  Layers,
   Clock,
-  AlertTriangle,
   MessageCircle,
 } from "lucide-react";
 import {

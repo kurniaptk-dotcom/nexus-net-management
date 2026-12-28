@@ -7,16 +7,12 @@ import {
   Layers,
   MapPin,
   Navigation,
-  ExternalLink,
   Ruler,
   Crosshair,
   RotateCcw,
   Search,
-  CheckCircle2,
   AlertTriangle,
-  HelpCircle,
   X,
-  ChevronRight,
   Maximize2,
   Minimize2,
   Copy,
@@ -24,23 +20,17 @@ import {
   Cable,
   Upload,
   Building2,
-  SlidersHorizontal,
   RefreshCw,
   Target,
   Home,
   Share2,
   UserPlus,
-  Sparkles,
-  Send,
-  Compass,
   ArrowRight,
   ChevronDown,
   ChevronUp,
   MessageCircle,
   Activity,
-  Zap,
   Info,
-  Users,
   Network,
 } from "lucide-react";
 import defaultKmlData from "../data/kmlNetworkData.json";
@@ -53,7 +43,6 @@ import {
 import {
   generateCustomerPremisePoints,
   traceNetworkPath,
-  estimateOpticalBudget,
 } from "../lib/networkTopology";
 
 // Helper: Hitung jarak Haversine (dalam meter)

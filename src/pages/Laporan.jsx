@@ -8,7 +8,7 @@ import {
 import { usePersistState } from "../hooks/usePersistState";
 import { pekerjaanList } from "../data/mockData";
 import { leadsList } from "../data/mockData";
-import { gangguanList } from "../data/mockData";
+
 import { calculateTaskIncentive, formatRupiah, MASTER_KOMISI_ITEMS } from "../lib/incentives";
 import Toast from "../components/Toast";
 

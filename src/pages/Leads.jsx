@@ -11,19 +11,15 @@ import {
   Calendar,
   Globe,
   Radio,
-  ExternalLink,
   Zap,
   MessageCircle,
   Loader2,
-  Share2,
   Check,
   HardHat,
-  Send,
   AlertTriangle,
   LayoutGrid,
   List,
   Wifi,
-  Navigation,
 } from "lucide-react";
 import {
   leadsList,
@@ -38,7 +34,6 @@ import { usePersistState } from "../hooks/usePersistState";
 import {
   parseShareLocation,
   findNearestOdpFromList,
-  generateSurveyWhatsAppMessage,
 } from "../lib/surveySimulation";
 import DispatchTaskModal from "../components/DispatchTaskModal";
 import ConfirmModal from "../components/ConfirmModal";

@@ -11,23 +11,18 @@ import {
   Search,
   Edit,
   ShieldAlert,
-  UserCheck,
   AlertTriangle,
   X,
-  Check,
   Database,
   Copy,
   CheckCheck,
   Wrench,
-  Phone,
   Target,
   LayoutDashboard,
   Network,
   FileText,
   HardHat,
   Sliders,
-  Settings,
-  Sparkles,
 } from "lucide-react";
 import Toast from "../components/Toast";
 import { initialTimData } from "../data/mockData";
@@ -151,7 +146,7 @@ export default function ManajemenUser() {
             if (parsed.allowedMenus) item.allowed_menus = parsed.allowedMenus;
             if (parsed.tim) item.tim = parsed.tim;
           }
-        } catch (e) {}
+        } catch  {}
         if (item.email === "ais@nexus.net") {
           if (!item.tim) item.tim = "GATRA - AIS";
           if (item.role === "user") item.role = "teknisi";
@@ -243,7 +238,7 @@ export default function ManajemenUser() {
           const parsed = JSON.parse(local);
           if (parsed.tim) userTeam = parsed.tim;
         }
-      } catch (e) {}
+      } catch  {}
     }
 
     setEditingUser(userItem);
