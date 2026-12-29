@@ -175,7 +175,7 @@ export default function Dashboard() {
   const waiting = useMemo(() => filteredPekerjaan.filter((d) => d.status === "WAITING LIST").length, [filteredPekerjaan]);
   const dijadwalkan = useMemo(() => filteredPekerjaan.filter((d) => d.status === "DIJADWALKAN").length, [filteredPekerjaan]);
   const gagal = useMemo(() => filteredPekerjaan.filter((d) => d.status === "GAGAL").length, [filteredPekerjaan]);
-  const completionRate = totalPekerjaan > 0 ? (((selesai + menungguValidasi) / totalPekerjaan) * 100).toFixed(0) : "0";
+  const completionRate = totalPekerjaan > 0 ? ((selesai / totalPekerjaan) * 100).toFixed(0) : "0";
 
   const totalBebanKomisi = useMemo(() => {
     return filteredPekerjaan
@@ -193,7 +193,7 @@ export default function Dashboard() {
       const dij = items.filter((p) => p.status === "DIJADWALKAN").length;
       const gag = items.filter((p) => p.status === "GAGAL").length;
       const tot = items.length;
-      const rate = tot > 0 ? Math.round(((sel + val) / tot) * 100) : 0;
+      const rate = tot > 0 ? Math.round((sel / tot) * 100) : 0;
       const userTerdampak = items.reduce((acc, curr) => acc + (Number(curr.userTerdampak) || 0), 0);
       return { total: tot, selesai: sel, menungguValidasi: val, waiting: wait, dijadwalkan: dij, gagal: gag, rate, userTerdampak };
     };
@@ -288,6 +288,15 @@ export default function Dashboard() {
 
   // Trend Chart Data (3 Data Pokok: Pemasangan, Pemutusan, Leads)
   const trendChartData = useMemo(() => {
+    const toYmd = (dStr) => {
+      const parsed = parseRecordDate(dStr);
+      if (!parsed) return "";
+      const py = parsed.getFullYear();
+      const pm = String(parsed.getMonth() + 1).padStart(2, "0");
+      const pd = String(parsed.getDate()).padStart(2, "0");
+      return `${py}-${pm}-${pd}`;
+    };
+
     if (timeFilter === "WEEK") {
       const end = parseRecordDate(selectedDate) || new Date();
       const days = [];
@@ -299,10 +308,10 @@ export default function Dashboard() {
         const dayNum = String(d.getDate()).padStart(2, "0");
         const dayStr = `${y}-${m}-${dayNum}`;
         const dayLabel = `${d.getDate()} ${d.toLocaleString("id-ID", { month: "short" })}`;
-        const dayJobs = filteredPekerjaan.filter((p) => p.tanggal === dayStr);
+        const dayJobs = filteredPekerjaan.filter((p) => toYmd(p.tanggal) === dayStr);
         const pemasangan = dayJobs.filter((p) => p.jenis === "PEMASANGAN").length;
         const pemutusan = dayJobs.filter((p) => p.jenis === "PEMUTUSAN").length;
-        const leads = filteredLeads.filter((l) => l.tanggal === dayStr).length;
+        const leads = filteredLeads.filter((l) => toYmd(l.tanggal) === dayStr).length;
         days.push({
           name: dayLabel,
           pemasangan,
@@ -321,7 +330,7 @@ export default function Dashboard() {
     const weeks = ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"];
     return weeks.map((name, i) => {
       const start = 1 + i * 7;
-      const end = Math.min(start + 6, 31);
+      const end = i === weeks.length - 1 ? 31 : start + 6;
       const weekJobs = filteredPekerjaan.filter((p) => {
         const day = parseDay(p.tanggal);
         return day !== null && day >= start && day <= end;
