@@ -42,6 +42,7 @@ import {
 } from "../data/mockData";
 import { generatePekerjaanNotification } from "../store/notificationStore";
 import { usePersistState } from "../hooks/usePersistState";
+import { parseRecordDate } from "../lib/dateUtils";
 import CalendarView from "../components/CalendarView";
 import BuktiLapanganModal from "../components/BuktiLapanganModal";
 import DispatchTaskModal from "../components/DispatchTaskModal";
@@ -472,6 +473,8 @@ export default function Pekerjaan() {
   const [mobileKanbanCol, setMobileKanbanCol] = useState("ALL");
   const KANBAN_PAGE_SIZE = 20;
   const [kanbanLimits, setKanbanLimits] = useState({});
+  const TABLE_PAGE_SIZE = 30;
+  const [tableVisibleCount, setTableVisibleCount] = useState(TABLE_PAGE_SIZE);
   const [activeTab, setActiveTab] = useState("pekerjaan");
   const [searchPemutusan, setSearchPemutusan] = useState("");
   const [showAddPemutusanModal, setShowAddPemutusanModal] = useState(false);
@@ -638,6 +641,15 @@ export default function Pekerjaan() {
     const td = String(tm.getDate()).padStart(2, "0");
     const tomorrowStr = `${ty}-${tmm}-${td}`;
 
+    const toYmd = (dStr) => {
+      const parsed = parseRecordDate(dStr);
+      if (!parsed) return "";
+      const py = parsed.getFullYear();
+      const pm = String(parsed.getMonth() + 1).padStart(2, "0");
+      const pd = String(parsed.getDate()).padStart(2, "0");
+      return `${py}-${pm}-${pd}`;
+    };
+
     let todayCount = 0;
     let tomorrowCount = 0;
     let pagiCount = 0;
@@ -647,15 +659,17 @@ export default function Pekerjaan() {
 
     (data || []).forEach((item) => {
       if (item.status === "MENUNGGU VALIDASI") validasiCount++;
-      if (item.tanggal === todayStr) todayCount++;
-      if (item.tanggal === tomorrowStr) tomorrowCount++;
+      const itemYmd = toYmd(item.tanggal);
+      if (itemYmd === todayStr) todayCount++;
+      if (itemYmd === tomorrowStr) tomorrowCount++;
       const s = (item.sesi || "").toUpperCase();
-      if (s.includes("PAGI")) pagiCount++;
-      else if (s.includes("SIANG")) siangCount++;
-      else if (s.includes("SORE")) soreCount++;
+      const ket = (item.keterangan || "").toLowerCase();
+      if (s.includes("PAGI") || ket.includes("pagi")) pagiCount++;
+      else if (s.includes("SIANG") || ket.includes("siang")) siangCount++;
+      else if (s.includes("SORE") || ket.includes("sore")) soreCount++;
     });
 
-    return { todayCount, tomorrowCount, pagiCount, siangCount, soreCount, validasiCount, todayStr, tomorrowStr };
+    return { todayCount, tomorrowCount, pagiCount, siangCount, soreCount, validasiCount, todayStr, tomorrowStr, toYmd };
   }, [data]);
 
   const filtered = data.filter((item) => {
@@ -663,6 +677,8 @@ export default function Pekerjaan() {
     const matchSearch =
       !q ||
       (item.pelanggan && item.pelanggan.toLowerCase().includes(q)) ||
+      (item.spk_no && String(item.spk_no).toLowerCase().includes(q)) ||
+      (item.telepon && String(item.telepon).toLowerCase().includes(q)) ||
       (item.alamat && item.alamat.toLowerCase().includes(q)) ||
       (item.odp && item.odp.toLowerCase().includes(q)) ||
       (item.keterangan && item.keterangan.toLowerCase().includes(q));
@@ -674,9 +690,9 @@ export default function Pekerjaan() {
     if (quickFilter === "VALIDASI") {
       matchQuick = item.status === "MENUNGGU VALIDASI";
     } else if (quickFilter === "TODAY") {
-      matchQuick = item.tanggal === quickFilterCounts.todayStr;
+      matchQuick = quickFilterCounts.toYmd(item.tanggal) === quickFilterCounts.todayStr;
     } else if (quickFilter === "TOMORROW") {
-      matchQuick = item.tanggal === quickFilterCounts.tomorrowStr;
+      matchQuick = quickFilterCounts.toYmd(item.tanggal) === quickFilterCounts.tomorrowStr;
     } else if (quickFilter === "PAGI") {
       matchQuick = (item.sesi || "").toUpperCase().includes("PAGI") || (item.keterangan || "").toLowerCase().includes("pagi");
     } else if (quickFilter === "SIANG") {
@@ -1296,7 +1312,7 @@ export default function Pekerjaan() {
             <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
               {/* Mobile Card List View */}
               <div className="md:hidden divide-y divide-gray-100">
-                {filtered.map((item, idx) => (
+                {filtered.slice(0, tableVisibleCount).map((item, idx) => (
                   <div key={item.id} className="p-3.5 space-y-2 hover:bg-gray-50/50 transition-colors">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
@@ -1410,7 +1426,7 @@ export default function Pekerjaan() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    {filtered.map((item, i) => (
+                    {filtered.slice(0, tableVisibleCount).map((item, i) => (
                       <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
                         <td className="px-5 py-3 text-gray-400 font-medium">{i + 1}</td>
                         <td className="px-5 py-3">
@@ -1515,6 +1531,21 @@ export default function Pekerjaan() {
                   </tbody>
                 </table>
               </div>
+
+              {filtered.length > tableVisibleCount && (
+                <div className="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-2">
+                  <span className="text-xs text-gray-500">
+                    Menampilkan <b>{Math.min(tableVisibleCount, filtered.length)}</b> dari <b>{filtered.length}</b> pekerjaan
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTableVisibleCount((prev) => prev + TABLE_PAGE_SIZE)}
+                    className="px-4 py-2 text-xs font-bold text-[#0D1B4A] bg-white hover:bg-slate-100 border border-slate-200 rounded-xl shadow-2xs transition-colors cursor-pointer"
+                  >
+                    Muat +{Math.min(TABLE_PAGE_SIZE, filtered.length - tableVisibleCount)} lagi ({filtered.length - tableVisibleCount} tersisa)
+                  </button>
+                </div>
+              )}
 
               {filtered.length === 0 && (
                 <div className="text-center py-12 text-gray-400">
