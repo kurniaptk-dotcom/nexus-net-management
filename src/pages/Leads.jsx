@@ -379,9 +379,11 @@ export default function Leads() {
     }
     const cleanTelepon = formatPhoneWa(formData.telepon || "");
 
-    // Cek Duplikasi Lead & Tiket SPK Aktif
-    if (!editingItem && cleanTelepon) {
-      const dupLead = (data || []).find((d) => formatPhoneWa(d.telepon) === cleanTelepon);
+    // Cek Duplikasi Lead & Tiket SPK Aktif (berlaku saat tambah maupun edit)
+    if (cleanTelepon) {
+      const dupLead = (data || []).find(
+        (d) => (!editingItem || d.id !== editingItem.id) && formatPhoneWa(d.telepon) === cleanTelepon
+      );
       if (dupLead) {
         showToast(
           `Nomor ${cleanTelepon} sudah ada dalam database Lead atas nama "${dupLead.nama}" (${dupLead.status})!`,
@@ -390,15 +392,17 @@ export default function Leads() {
         return;
       }
 
-      const dupTask = (pekerjaan || []).find(
-        (p) => formatPhoneWa(p.telepon) === cleanTelepon && p.status !== "SELESAI" && p.status !== "GAGAL"
-      );
-      if (dupTask) {
-        showToast(
-          `Nomor ${cleanTelepon} sudah memiliki SPK aktif #${dupTask.spk_no || dupTask.id} (${dupTask.jenis})!`,
-          "error"
+      if (!editingItem) {
+        const dupTask = (pekerjaan || []).find(
+          (p) => formatPhoneWa(p.telepon) === cleanTelepon && p.status !== "SELESAI" && p.status !== "GAGAL"
         );
-        return;
+        if (dupTask) {
+          showToast(
+            `Nomor ${cleanTelepon} sudah memiliki SPK aktif #${dupTask.spk_no || dupTask.id} (${dupTask.jenis})!`,
+            "error"
+          );
+          return;
+        }
       }
     }
 
@@ -417,7 +421,7 @@ export default function Leads() {
       notify(generateLeadsNotification({ ...editingItem, ...cleanData }, "diperbarui"));
     } else {
       const newItem = { id: Date.now(), ...cleanData };
-      setData([...data, newItem]);
+      setData([newItem, ...data]);
       notify(generateLeadsNotification(newItem, "baru masuk"));
     }
     setShowModal(false);
