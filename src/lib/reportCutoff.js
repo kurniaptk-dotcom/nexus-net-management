@@ -3,9 +3,19 @@
  * Nexus Net Field Management
  */
 
-// Jam batas cut-off (21:00 WIB = Jam 9 Malam)
+import { loadAppSettings } from "./appSettings.js";
+
+// Jam batas cut-off default (21:00 WIB = Jam 9 Malam), bisa diubah via menu /pengaturan
 export const CUTOFF_HOUR = 21;
 export const CUTOFF_MINUTE = 0;
+
+export function getActiveCutoffConfig() {
+  const settings = loadAppSettings();
+  const hour = Number.isFinite(Number(settings.cutoffHour)) ? Number(settings.cutoffHour) : CUTOFF_HOUR;
+  const minute = Number.isFinite(Number(settings.cutoffMinute)) ? Number(settings.cutoffMinute) : CUTOFF_MINUTE;
+  const label = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  return { hour, minute, label };
+}
 
 /**
  * Konversi timestamp ke jam dan menit lokal Indonesia (WIB / GMT+7)
@@ -57,14 +67,15 @@ export function evaluateReportSubmissionTime(submittedAt) {
   }
 
   const { hours, minutes, formattedTime } = getWibTimeParts(submittedAt);
+  const { hour: cutoffHour, minute: cutoffMinute, label: cutoffLabel } = getActiveCutoffConfig();
 
-  // Jika jam < 21 atau (jam == 21 dan menit == 0) -> TEPAT WAKTU
-  const isOnTime = hours < CUTOFF_HOUR || (hours === CUTOFF_HOUR && minutes === CUTOFF_MINUTE);
+  // Jika jam < cutoffHour atau (jam == cutoffHour dan menit <= cutoffMinute) -> TEPAT WAKTU
+  const isOnTime = hours < cutoffHour || (hours === cutoffHour && minutes <= cutoffMinute);
 
   if (isOnTime) {
     return {
       status: "TEPAT_WAKTU",
-      label: "Tepat Waktu (<= 21:00)",
+      label: `Tepat Waktu (<= ${cutoffLabel})`,
       isLate: false,
       formattedTime,
       color: "emerald",
@@ -74,7 +85,7 @@ export function evaluateReportSubmissionTime(submittedAt) {
 
   return {
     status: "TERLAMBAT",
-    label: "Terlambat (> 21:00)",
+    label: `Terlambat (> ${cutoffLabel})`,
     isLate: true,
     formattedTime,
     color: "amber",
@@ -83,13 +94,14 @@ export function evaluateReportSubmissionTime(submittedAt) {
 }
 
 /**
- * Hitung sisa waktu menuju batas Cut-Off Pk 21:00 WIB hari ini
+ * Hitung sisa waktu menuju batas Cut-Off WIB hari ini
  */
 export function getRemainingTimeToCutoff(nowInput = new Date()) {
   const { hours, minutes } = getWibTimeParts(nowInput);
+  const { hour: cutoffHour, minute: cutoffMinute } = getActiveCutoffConfig();
 
   const currentMinutesTotal = hours * 60 + minutes;
-  const cutoffMinutesTotal = CUTOFF_HOUR * 60 + CUTOFF_MINUTE;
+  const cutoffMinutesTotal = cutoffHour * 60 + cutoffMinute;
 
   const diffMinutes = cutoffMinutesTotal - currentMinutesTotal;
 

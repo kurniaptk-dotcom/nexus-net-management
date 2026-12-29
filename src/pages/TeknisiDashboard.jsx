@@ -73,6 +73,7 @@ import SlipGajiModal from "../components/SlipGajiModal";
 import {
   getRemainingTimeToCutoff,
   evaluateReportSubmissionTime,
+  getActiveCutoffConfig,
 } from "../lib/reportCutoff";
 import {
   getOfflineQueue,
@@ -158,8 +159,12 @@ export default function TeknisiDashboard() {
   const [offlineQueue, setOfflineQueue] = useState(() => getOfflineQueue());
   const [isSyncingOffline, setIsSyncingOffline] = useState(false);
 
-  // Dynamic Live Timer Cut-Off Pk 21:00 WIB (Interval Realtime)
+  // Dynamic Live Timer Cut-Off WIB (sinkron dengan /pengaturan)
+  const [cutoffConfig] = useState(() => getActiveCutoffConfig());
   const [cutoffRemaining, setCutoffRemaining] = useState(() => getRemainingTimeToCutoff());
+  const TECH_PAGE_SIZE = 20;
+  const [techKanbanLimits, setTechKanbanLimits] = useState({});
+  const [runSheetVisibleCount, setRunSheetVisibleCount] = useState(TECH_PAGE_SIZE);
   useEffect(() => {
     const update = () => setCutoffRemaining(getRemainingTimeToCutoff());
     update();
@@ -1644,7 +1649,7 @@ export default function TeknisiDashboard() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                   <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 leading-tight">
-                    Batas Laporan: 21:00 WIB
+                    Batas Laporan: {cutoffConfig.label} WIB
                   </h4>
                   <span className="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
                     SOP Wajib
@@ -2496,7 +2501,30 @@ export default function TeknisiDashboard() {
                         </p>
                       </div>
                     ) : (
-                      colTasks.map((task) => renderCard(task))
+                      (() => {
+                        const limit = techKanbanLimits[col.key] || TECH_PAGE_SIZE;
+                        const visibleColTasks = colTasks.slice(0, limit);
+                        const rem = colTasks.length - visibleColTasks.length;
+                        return (
+                          <>
+                            {visibleColTasks.map((task) => renderCard(task))}
+                            {rem > 0 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setTechKanbanLimits((prev) => ({
+                                    ...prev,
+                                    [col.key]: (prev[col.key] || TECH_PAGE_SIZE) + TECH_PAGE_SIZE,
+                                  }))
+                                }
+                                className="w-full py-2 px-3 text-xs font-bold text-[#0D1B4A] bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors cursor-pointer shadow-2xs"
+                              >
+                                Muat +{Math.min(TECH_PAGE_SIZE, rem)} lagi ({rem} tersisa)
+                              </button>
+                            )}
+                          </>
+                        );
+                      })()
                     )}
                   </div>
                 </div>
@@ -2545,12 +2573,28 @@ export default function TeknisiDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {[...searchedTasks]
-                .sort((a, b) => {
+              {(() => {
+                const sortedRunSheet = [...searchedTasks].sort((a, b) => {
                   const priority = { DIJADWALKAN: 1, "WAITING LIST": 2, GAGAL: 3, "MENUNGGU VALIDASI": 4, SELESAI: 5 };
                   return (priority[a.status] || 99) - (priority[b.status] || 99);
-                })
-                .map((task, idx) => renderCard(task, idx + 1))}
+                });
+                const visibleRunSheet = sortedRunSheet.slice(0, runSheetVisibleCount);
+                const remRunSheet = sortedRunSheet.length - visibleRunSheet.length;
+                return (
+                  <>
+                    {visibleRunSheet.map((task, idx) => renderCard(task, idx + 1))}
+                    {remRunSheet > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setRunSheetVisibleCount((prev) => prev + TECH_PAGE_SIZE)}
+                        className="w-full py-2.5 px-4 text-xs font-bold text-[#0D1B4A] bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors cursor-pointer shadow-2xs"
+                      >
+                        Muat +{Math.min(TECH_PAGE_SIZE, remRunSheet)} lagi ({remRunSheet} tersisa)
+                      </button>
+                    )}
+                  </>
+                );
+              })()}
             </div>
           )}
         </div>
