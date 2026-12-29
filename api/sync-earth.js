@@ -8,7 +8,15 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  const docId = req.query.docId || "1jjol-j_FNp2XN5HD9YS9x2QPbfY9-PHf";
+  const rawDocId = typeof req.query.docId === "string" ? req.query.docId.trim() : "";
+  const docId = rawDocId || "1jjol-j_FNp2XN5HD9YS9x2QPbfY9-PHf";
+
+  if (!/^[a-zA-Z0-9_-]{10,100}$/.test(docId)) {
+    return res.status(400).json({
+      success: false,
+      error: "Format parameter 'docId' Google Drive tidak valid.",
+    });
+  }
 
   try {
     // 1. Coba unduh dari Google Drive download URL

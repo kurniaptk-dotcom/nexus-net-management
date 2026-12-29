@@ -16,6 +16,7 @@ const Gangguan = lazy(() => import("./pages/Gangguan"));
 const ODP = lazy(() => import("./pages/ODP"));
 const Laporan = lazy(() => import("./pages/Laporan"));
 const ManajemenUser = lazy(() => import("./pages/ManajemenUser"));
+const Pengaturan = lazy(() => import("./pages/Pengaturan"));
 const TeknisiDashboard = lazy(() => import("./pages/TeknisiDashboard"));
 const PelangganRadius = lazy(() => import("./pages/PelangganRadius"));
 
@@ -141,6 +142,27 @@ function AppRoutes() {
         <Route path="odp" element={<MenuGuard path="/odp"><ODP /></MenuGuard>} />
         <Route path="laporan" element={<MenuGuard path="/laporan"><Laporan /></MenuGuard>} />
         <Route path="users" element={<MenuGuard path="/users"><ManajemenUser /></MenuGuard>} />
+        <Route path="pengaturan" element={<MenuGuard path="/pengaturan"><Pengaturan /></MenuGuard>} />
+        <Route
+          path="*"
+          element={
+            <div className="p-8 text-center bg-white rounded-3xl border border-gray-100 shadow-sm max-w-md mx-auto my-12">
+              <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 text-xl font-black">
+                404
+              </div>
+              <h3 className="text-lg font-bold text-gray-900">Halaman Tidak Ditemukan</h3>
+              <p className="text-sm text-gray-500 mt-1">
+                Alamat menu yang Anda buka tidak tersedia. Silakan kembali ke Dashboard.
+              </p>
+              <a
+                href="/"
+                className="inline-block mt-4 px-4 py-2 text-xs font-bold text-white bg-[#0D1B4A] hover:bg-[#152763] rounded-xl transition-colors"
+              >
+                Kembali ke Dashboard
+              </a>
+            </div>
+          }
+        />
       </Route>
     </Routes>
   );

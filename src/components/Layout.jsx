@@ -135,7 +135,12 @@ export default function Layout() {
       { to: "/gangguan", icon: AlertTriangle, label: "Gangguan" },
       { to: "/odp", icon: Network, label: "ODP / ODC" },
       { to: "/laporan", icon: FileText, label: "Laporan" },
-      ...(profile?.role === "admin" ? [{ to: "/users", icon: Shield, label: "Manajemen User" }] : []),
+      ...(profile?.role === "admin"
+        ? [
+            { to: "/users", icon: Shield, label: "Manajemen User" },
+            { to: "/pengaturan", icon: Settings, label: "Pengaturan" },
+          ]
+        : []),
     ];
 
     if (profile?.role === "admin") return rawItems;
@@ -181,6 +186,7 @@ export default function Layout() {
     "/odp": "Hierarki ODP / ODC",
     "/laporan": "Rekapitulasi Laporan",
     "/users": "Manajemen Pengguna",
+    "/pengaturan": "Pengaturan Sistem",
   };
   const currentTitle = pageTitles[location.pathname] || "Nexus Net Management";
 

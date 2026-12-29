@@ -21,6 +21,8 @@ Semua request otomatis mengirim header `Authorization: Bearer <token>` dari `loc
 | Upload foto bukti | `POST /api/storage/upload` | `multipart/form-data` (`file`, `path`, `bucket`), Response: `{ "url": "https://..." }` |
 
 ## 3. Nama Tabel (`:table`) yang Dipakai Frontend
+
+**Tabel operasional utama (sudah aktif sync):**
 - `pekerjaan`
 - `leads`
 - `gangguan`
@@ -30,6 +32,14 @@ Semua request otomatis mengirim header `Authorization: Bearer <token>` dari `loc
 - `pengajuan_pemutusan`
 - `pelanggan_radius`
 - `profiles`
+
+**Tabel konfigurasi & operasional tambahan (saat ini masih `localStorage`, wajib dibuatkan tabel di Dewaweb agar sinkron lintas perangkat):**
+- `personil` (`xnet_personil` — profil & NIK teknisi individu)
+- `master_komisi` (`xnet_master_komisi` — katalog tarif komisi pekerjaan)
+- `incentive_config` (`xnet_incentive_config` — aturan bonus & payroll)
+- `odc_list` (`xnet_odc_list` — daftar master ODC)
+- `tech_duty_status` (`xnet_tech_duty_status` — status siaga teknisi)
+- `app_settings` (`xnet_app_settings` — pengaturan global ISP, WA admin, jam Cut-Off)
 
 ## 4. Langkah Terakhir Saat Cutover
 - Arahkan autentikasi di `src/contexts/AuthContext.jsx` ke endpoint login/me Dewaweb (simpan JWT ke `localStorage.setItem("xnet_api_token", token)`).

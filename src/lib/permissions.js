@@ -83,6 +83,15 @@ export const SYSTEM_MENUS = [
     category: "Sistem",
     adminOnly: true,
   },
+  {
+    id: "pengaturan",
+    path: "/pengaturan",
+    label: "Pengaturan Sistem",
+    description: "Profil ISP, batas Cut-Off laporan, info backend, dan pemeliharaan cache",
+    iconName: "Settings",
+    category: "Sistem",
+    adminOnly: true,
+  },
 ];
 
 export const ROLE_PRESETS = [
@@ -94,7 +103,7 @@ export const ROLE_PRESETS = [
     colorClass: "bg-[#0D1B4A] text-white",
     textColor: "text-[#0D1B4A]",
     borderColor: "border-[#0D1B4A]",
-    defaultMenus: ["/", "/teknisi", "/tim", "/pekerjaan", "/pelanggan", "/leads", "/gangguan", "/odp", "/laporan", "/users"],
+    defaultMenus: ["/", "/teknisi", "/tim", "/pekerjaan", "/pelanggan", "/leads", "/gangguan", "/odp", "/laporan", "/users", "/pengaturan"],
   },
   {
     id: "user",
