@@ -321,6 +321,24 @@ export default function ODP() {
       return groups[filterOdc] ? { [filterOdc]: groups[filterOdc] } : {};
     }
 
+    // Saat pencarian atau filter aktif, sembunyikan ODC kosong yang tidak memiliki ODP cocok
+    const hasActiveFilter = Boolean(search.trim()) || filterStatus !== "ALL" || filterPort !== "ALL";
+    if (hasActiveFilter) {
+      const q = search.trim().toLowerCase();
+      const filteredGroups = {};
+      Object.entries(groups).forEach(([odcKey, group]) => {
+        const odcMatchesSearch =
+          Boolean(q) &&
+          filterStatus === "ALL" &&
+          filterPort === "ALL" &&
+          (odcKey.toLowerCase().includes(q) || (group.odcMeta?.lokasi || "").toLowerCase().includes(q));
+        if (group.odps.length > 0 || odcMatchesSearch) {
+          filteredGroups[odcKey] = group;
+        }
+      });
+      return filteredGroups;
+    }
+
     return groups;
   }, [allOdcs, enrichedData, search, filterStatus, filterOdc, filterPort]);
 

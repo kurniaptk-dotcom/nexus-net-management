@@ -124,7 +124,7 @@
     },
     {
       "id": "kml-pt-14",
-      "name": "ODP 2.2 &amp; Sub ODP 2.4",
+      "name": "ODP 2.2 & Sub ODP 2.4",
       "type": "SUB_ODP",
       "lat": -0.1128016,
       "lng": 109.4014559,
@@ -1460,7 +1460,7 @@
     },
     {
       "id": "kml-pt-181",
-      "name": "Splitter 1:2 (ODC 21.1 &amp; 21.2)",
+      "name": "Splitter 1:2 (ODC 21.1 & 21.2)",
       "type": "ODP",
       "lat": -0.1394452,
       "lng": 109.3947645,
@@ -1564,7 +1564,7 @@
     },
     {
       "id": "kml-pt-194",
-      "name": "Splicing ODP 21.2.3 &amp; 21.2.4",
+      "name": "Splicing ODP 21.2.3 & 21.2.4",
       "type": "ODP",
       "lat": -0.1624137,
       "lng": 109.3952407,
@@ -1764,7 +1764,7 @@
     },
     {
       "id": "kml-pt-219",
-      "name": "Splicing ODP 22.1.1 &amp; ODP 22.1.2",
+      "name": "Splicing ODP 22.1.1 & ODP 22.1.2",
       "type": "ODP",
       "lat": -0.1330165,
       "lng": 109.3780991,
@@ -6138,7 +6138,7 @@
     },
     {
       "id": "kml-line-166",
-      "name": "Jalur ODC 19 &amp; 20",
+      "name": "Jalur ODC 19 & 20",
       "coords": [
         [
           -0.1016606,
@@ -6196,7 +6196,7 @@
     },
     {
       "id": "kml-line-167",
-      "name": "Jalur Spare ODC 19 &amp; 20",
+      "name": "Jalur Spare ODC 19 & 20",
       "coords": [
         [
           -0.1093831,
@@ -6268,7 +6268,7 @@
     },
     {
       "id": "kml-line-171",
-      "name": "Jalur Spare ODC 19 &amp; 20 --> ODC 20.1",
+      "name": "Jalur Spare ODC 19 & 20 --> ODC 20.1",
       "coords": [
         [
           -0.1094065,

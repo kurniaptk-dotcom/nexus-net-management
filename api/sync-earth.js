@@ -65,7 +65,7 @@ export default async function handler(req, res) {
     matches.forEach((p) => {
       const nameMatch = p.match(/<name>(.*?)<\/name>/);
       const name = nameMatch
-        ? nameMatch[1].replace(/&gt;/g, ">").replace(/&lt;/g, "<").trim()
+        ? nameMatch[1].replace(/&amp;/g, "&").replace(/&gt;/g, ">").replace(/&lt;/g, "<").trim()
         : "Unnamed";
 
       // Titik (Point)
