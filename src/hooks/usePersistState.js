@@ -15,6 +15,8 @@ const TABLE_MAP = {
   xnet_odpodc: "odp_odc",
   xnet_pengajuan_pemutusan: "pengajuan_pemutusan",
   xnet_pelanggan_radius: "pelanggan_radius",
+  xnet_personil: "personil",
+  xnet_odc_list: "odc_list",
 };
 
 const BASE_PEKERJAAN_COLUMNS = ["tim", "jenis", "alamat", "pelanggan", "status", "tanggal", "keterangan"];
@@ -95,6 +97,8 @@ const ALLOWED_COLUMNS = {
     "ip_address",
     "tgl_daftar",
   ],
+  personil: ["nik", "nama", "panggilan", "peran", "telepon", "tim_nama", "status"],
+  odc_list: ["nama", "lokasi", "kapasitas", "keterangan"],
 };
 
 // Helper: defer cross-component/cross-tab sync outside React state updaters
@@ -218,7 +222,7 @@ function sanitizeForTable(tableName, row, useBaseColumnsOnly = false) {
     if (clean.status && !validStatus.includes(clean.status)) {
       clean.status = "WAITING LIST";
     }
-    const validJenis = ["PEMASANGAN", "PERBAIKAN", "PEMUTUSAN", "PERBAIKAN KHUSUS (ODP/ODC)"];
+    const validJenis = ["PEMASANGAN", "PERBAIKAN", "PEMUTUSAN", "RELOKASI", "PERBAIKAN KHUSUS (ODP/ODC)"];
     if (clean.jenis && !validJenis.includes(clean.jenis)) {
       clean.jenis = "PEMASANGAN";
     }
@@ -239,6 +243,7 @@ function toCamel(row) {
   if (out.tanggal_mulai !== undefined) { out.tanggalMulai = out.tanggal_mulai; delete out.tanggal_mulai; }
   if (out.follow_up !== undefined) { out.followUp = out.follow_up; delete out.follow_up; }
   if (out.hasil_fu !== undefined) { out.hasilFU = out.hasil_fu; delete out.hasil_fu; }
+  if (out.tim_nama !== undefined) { out.timNama = out.tim_nama; delete out.tim_nama; }
   delete out.created_at;
   return out;
 }
@@ -250,6 +255,7 @@ function toSnake(row) {
   if (out.tanggalMulai !== undefined) { out.tanggal_mulai = out.tanggalMulai; delete out.tanggalMulai; }
   if (out.followUp !== undefined) { out.follow_up = out.followUp; delete out.followUp; }
   if (out.hasilFU !== undefined) { out.hasil_fu = out.hasilFU; delete out.hasilFU; }
+  if (out.timNama !== undefined) { out.tim_nama = out.timNama; delete out.timNama; }
   delete out.id;
   delete out.created_at;
   delete out.pemasangan;

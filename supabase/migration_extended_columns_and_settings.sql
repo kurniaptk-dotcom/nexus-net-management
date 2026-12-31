@@ -17,6 +17,16 @@ ALTER TABLE public.pekerjaan ADD COLUMN IF NOT EXISTS odp_baru text;
 ALTER TABLE public.pekerjaan ADD COLUMN IF NOT EXISTS port_baru text;
 ALTER TABLE public.pekerjaan ADD COLUMN IF NOT EXISTS timeline jsonb;
 
+-- Pastikan constraint jenis pekerjaan mencakup 'RELOKASI'
+DO $$
+BEGIN
+  ALTER TABLE public.pekerjaan DROP CONSTRAINT IF EXISTS pekerjaan_jenis_check;
+  ALTER TABLE public.pekerjaan ADD CONSTRAINT pekerjaan_jenis_check
+    CHECK (jenis IN ('PEMASANGAN', 'PERBAIKAN', 'PEMUTUSAN', 'RELOKASI', 'PERBAIKAN KHUSUS (ODP/ODC)'));
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END $$;
+
 -- 2. Kolom tambahan pada tabel 'leads'
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS paket text;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS shareloc text;

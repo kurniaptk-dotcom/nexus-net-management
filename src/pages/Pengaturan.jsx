@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Settings,
   Save,
@@ -13,7 +13,8 @@ import {
 import {
   DEFAULT_APP_SETTINGS,
   loadAppSettings,
-  saveAppSettings,
+  syncAppSettingsFromCloud,
+  saveAppSettingsToCloud,
 } from "../lib/appSettings";
 import { getBackendProvider } from "../services/index.js";
 import { API_BASE_URL } from "../services/config.js";
@@ -45,7 +46,17 @@ export default function Pengaturan() {
 
   const backendProvider = getBackendProvider();
 
-  const handleSave = (e) => {
+  useEffect(() => {
+    let active = true;
+    syncAppSettingsFromCloud().then((remote) => {
+      if (active && remote) setForm(remote);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSave = async (e) => {
     e.preventDefault();
     const cleaned = {
       ...form,
@@ -55,15 +66,20 @@ export default function Pengaturan() {
       companyName: (form.companyName || "Nexus Net").trim(),
       spkPrefix: (form.spkPrefix || "SPK").trim().toUpperCase(),
     };
-    const saved = saveAppSettings(cleaned);
+    const { settings: saved, syncedCloud } = await saveAppSettingsToCloud(cleaned);
     setForm(saved);
     setSavedNotice(true);
-    showToast("Pengaturan sistem berhasil disimpan.", "success");
+    showToast(
+      syncedCloud
+        ? "Pengaturan sistem tersimpan & tersinkron ke cloud."
+        : "Pengaturan sistem tersimpan di perangkat ini.",
+      "success"
+    );
     setTimeout(() => setSavedNotice(false), 3000);
   };
 
-  const handleResetDefaults = () => {
-    const reset = saveAppSettings(DEFAULT_APP_SETTINGS);
+  const handleResetDefaults = async () => {
+    const { settings: reset } = await saveAppSettingsToCloud(DEFAULT_APP_SETTINGS);
     setForm(reset);
     showToast("Pengaturan dikembalikan ke standar awal.", "info");
   };

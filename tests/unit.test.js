@@ -877,6 +877,42 @@ test("SPK Generator - includes aesthetic borders and direct customer WhatsApp cl
   assert.ok(text.includes("NEXUS FIBER BROADBAND NETWORK"));
 });
 
+test("formatPhoneWa - extracts primary number cleanly when cell contains dual phone numbers", async () => {
+  const { formatPhoneWa } = await import("../src/lib/spkGenerator.js");
+  assert.strictEqual(formatPhoneWa("0895387614776 (6288708219768)"), "62895387614776");
+  assert.strictEqual(formatPhoneWa("0812-3456-7890 / 081399998888"), "6281234567890");
+  assert.strictEqual(formatPhoneWa("6285123456789"), "6285123456789");
+  assert.strictEqual(formatPhoneWa(""), "");
+});
+
+test("reportCutoff & appSettings - uses dynamic cutoff config and evaluates on-time vs late accurately", async () => {
+  const { getActiveCutoffConfig, evaluateReportSubmissionTime } = await import("../src/lib/reportCutoff.js");
+  const cfg = getActiveCutoffConfig();
+  assert.strictEqual(cfg.hour, 21);
+  assert.strictEqual(cfg.minute, 0);
+  assert.strictEqual(cfg.label, "21:00");
+
+  // 20:30 WIB (13:30 UTC) -> TEPAT_WAKTU
+  const onTime = evaluateReportSubmissionTime("2026-12-31T13:30:00Z");
+  assert.strictEqual(onTime.status, "TEPAT_WAKTU");
+  assert.strictEqual(onTime.isLate, false);
+
+  // 21:15 WIB (14:15 UTC) -> TERLAMBAT
+  const late = evaluateReportSubmissionTime("2026-12-31T14:15:00Z");
+  assert.strictEqual(late.status, "TERLAMBAT");
+  assert.strictEqual(late.isLate, true);
+});
+
+test("services layer - defaults cleanly to supabase backend provider", async () => {
+  const { getBackendProvider, dataService, storageService } = await import("../src/services/index.js");
+  assert.strictEqual(getBackendProvider(), "supabase");
+  assert.strictEqual(typeof dataService.fetchAll, "function");
+  assert.strictEqual(typeof dataService.insert, "function");
+  assert.strictEqual(typeof dataService.update, "function");
+  assert.strictEqual(typeof dataService.remove, "function");
+  assert.strictEqual(typeof storageService.uploadFile, "function");
+});
+
 
 
 
