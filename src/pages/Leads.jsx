@@ -156,19 +156,23 @@ export default function Leads() {
     });
   };
 
-  const handleSaveDispatch = (newTask, shouldSendWa) => {
-    setPekerjaan((prev) => [newTask, ...prev]);
+  const handleSaveDispatch = (newTask) => {
+    const normalizedTask = {
+      ...newTask,
+      status: newTask.tim ? "DIJADWALKAN" : (newTask.status || "WAITING LIST"),
+    };
+    setPekerjaan((prev) => [normalizedTask, ...prev]);
     setData((prev) =>
       prev.map((item) =>
         item.id === dispatchLead?.sourceId
           ? {
               ...item,
               status: "DIJADWALKAN",
-              tim: newTask.tim,
-              spk_no: newTask.spk_no,
+              tim: normalizedTask.tim,
+              spk_no: normalizedTask.spk_no,
               keterangan_survey: item.keterangan_survey
-                ? `${item.keterangan_survey} · Ditugaskan ke ${newTask.tim} (${newTask.spk_no})`
-                : `Ditugaskan ke Tim ${newTask.tim} (${newTask.spk_no})`,
+                ? `${item.keterangan_survey} · Ditugaskan ke ${normalizedTask.tim} (${normalizedTask.spk_no})`
+                : `Ditugaskan ke Tim ${normalizedTask.tim} (${normalizedTask.spk_no})`,
             }
           : item
       )
@@ -178,7 +182,7 @@ export default function Leads() {
       id: Date.now(),
       type: "SUCCESS",
       title: "Penugasan Teknisi Berhasil",
-      message: `Surat Perintah Kerja ${newTask.spk_no} untuk "${newTask.pelanggan}" berhasil diterbitkan ke Tim ${newTask.tim}.`,
+      message: `Surat Perintah Kerja ${normalizedTask.spk_no} untuk "${normalizedTask.pelanggan}" berhasil diterbitkan ke Tim ${normalizedTask.tim}.`,
       timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
       read: false,
     });

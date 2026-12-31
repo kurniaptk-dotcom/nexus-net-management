@@ -97,6 +97,82 @@ const ALLOWED_COLUMNS = {
   ],
 };
 
+// Helper: defer cross-component/cross-tab sync outside React state updaters
+function emitStorageUpdate(key, value) {
+  queueMicrotask(() => {
+    try {
+      window.dispatchEvent(new CustomEvent("xnet_storage_update", { detail: { key, value } }));
+      if (liveBroadcast) {
+        liveBroadcast.postMessage({ key, value });
+      }
+    } catch {
+      // ignore
+    }
+  });
+}
+
+// Helper: deduplicate array rows by id while preserving newest/merged fields
+function dedupeRowsById(rows) {
+  if (!Array.isArray(rows)) return rows;
+  const seen = new Map();
+  const result = [];
+  for (const row of rows) {
+    if (!row || row.id === undefined || row.id === null) {
+      result.push(row);
+      continue;
+    }
+    if (seen.has(row.id)) {
+      const idx = seen.get(row.id);
+      result[idx] = { ...result[idx], ...row };
+    } else {
+      seen.set(row.id, result.length);
+      result.push(row);
+    }
+  }
+  return result;
+}
+
+// Helper: retry Supabase insert/update by stripping ONLY the specific missing column reported by PostgREST
+async function writeWithColumnFallback(writeFn, initialPayload) {
+  const payload = { ...initialPayload };
+  for (let attempt = 0; attempt < 10; attempt++) {
+    try {
+      return await writeFn(payload);
+    } catch (e) {
+      const msg = e?.message || "";
+      const missingColMatch =
+        msg.match(/Could not find the '([^']+)' column/i) ||
+        msg.match(/column "([^"]+)" of relation/i) ||
+        msg.match(/column "([^"]+)" does not exist/i);
+      if (missingColMatch?.[1] && Object.prototype.hasOwnProperty.call(payload, missingColMatch[1])) {
+        delete payload[missingColMatch[1]];
+        continue;
+      }
+      throw e;
+    }
+  }
+  return await writeFn(payload);
+}
+
+// Helper: check if a realtime INSERT matches a pending local temp-ID row
+function isMatchingTempRow(localRow, remoteRow) {
+  if (!localRow || !remoteRow || localRow.id < 1000000000000) return false;
+  if (localRow.spk_no && remoteRow.spk_no && localRow.spk_no === remoteRow.spk_no) return true;
+  if (
+    localRow.pelanggan &&
+    remoteRow.pelanggan &&
+    localRow.pelanggan === remoteRow.pelanggan &&
+    localRow.jenis === remoteRow.jenis &&
+    localRow.tanggal === remoteRow.tanggal
+  ) {
+    return true;
+  }
+  if (localRow.nama && remoteRow.nama && localRow.nama === remoteRow.nama && localRow.telepon === remoteRow.telepon) {
+    return true;
+  }
+  return false;
+}
+
 function sanitizeForTable(tableName, row, useBaseColumnsOnly = false) {
   let allowed = ALLOWED_COLUMNS[tableName];
   if (tableName === "pekerjaan" && useBaseColumnsOnly) {
@@ -550,7 +626,15 @@ export function usePersistState(key, initialValue) {
         setState((prev) => {
           const list = Array.isArray(prev) ? prev : [];
           if (list.some((r) => r.id === newItem.id)) return prev;
-          const next = [newItem, ...list];
+          // Jika cocok dengan item lokal temp-ID yang baru dibuat, ganti in-place agar tidak duplikat!
+          const tempIdx = list.findIndex((r) => isMatchingTempRow(r, newItem));
+          let next;
+          if (tempIdx !== -1) {
+            next = list.map((r, i) => (i === tempIdx ? { ...r, ...newItem, id: newItem.id } : r));
+          } else {
+            next = [newItem, ...list];
+          }
+          next = dedupeRowsById(next);
           safeSetLocalStorage(key, next);
           return next;
         });
@@ -607,21 +691,24 @@ export function usePersistState(key, initialValue) {
               return item;
             });
 
-            // Tambahkan item baru yang masuk dari perangkat lain
+            // Tambahkan item baru yang masuk dari perangkat lain (hindari duplikat dengan temp-ID lokal)
             camel.forEach((rem) => {
               if (!prevMap.has(rem.id)) {
-                next.unshift(rem);
+                const tempIdx = next.findIndex((r) => isMatchingTempRow(r, rem));
+                if (tempIdx !== -1) {
+                  next[tempIdx] = { ...next[tempIdx], ...rem, id: rem.id };
+                } else {
+                  next.unshift(rem);
+                }
                 changed = true;
               }
             });
 
             if (changed) {
-              safeSetLocalStorage(key, next);
-              window.dispatchEvent(new CustomEvent("xnet_storage_update", { detail: { key, value: next } }));
-              if (liveBroadcast) {
-                try { liveBroadcast.postMessage({ key, value: next }); } catch {}
-              }
-              return next;
+              const deduped = dedupeRowsById(next);
+              safeSetLocalStorage(key, deduped);
+              emitStorageUpdate(key, deduped);
+              return deduped;
             }
             return prev;
           });
@@ -680,45 +767,20 @@ export function usePersistState(key, initialValue) {
         for (const a of addedRows) {
           try {
             const snake = sanitizeForTable(table, toSnake(a));
-            const inserted = await db.insert(table, snake);
+            const inserted = await writeWithColumnFallback((p) => db.insert(table, p), snake);
             if (inserted && inserted.id) {
               setState((current) => {
-                const updated = (current || []).map((row) => (row.id === a.id ? { ...row, id: inserted.id } : row));
+                const mapped = (current || []).map((row) =>
+                  row.id === a.id ? { ...row, ...toCamel(inserted), id: inserted.id } : row
+                );
+                const updated = dedupeRowsById(mapped);
                 safeSetLocalStorage(key, updated);
-                window.dispatchEvent(new CustomEvent("xnet_storage_update", { detail: { key, value: updated } }));
+                emitStorageUpdate(key, updated);
                 return updated;
               });
             }
           } catch (e) {
-            // Auto fallback jika database Supabase belum menjalankan SQL migrasi kolom baru
-            if (e.message && /(column.*does not exist|could not find.*column|schema cache)/i.test(e.message)) {
-              try {
-                let fallbackPayload =
-                  table === "pekerjaan"
-                    ? sanitizeForTable(table, toSnake(a), true)
-                    : { ...sanitizeForTable(table, toSnake(a)) };
-                // Hapus kolom yang belum ada di skema Supabase lalu coba ulang
-                const missingColMatch =
-                  e.message.match(/Could not find the '([^']+)' column/i) ||
-                  e.message.match(/column "([^"]+)"/i);
-                if (missingColMatch?.[1]) {
-                  delete fallbackPayload[missingColMatch[1]];
-                }
-                const inserted = await db.insert(table, fallbackPayload);
-                if (inserted && inserted.id) {
-                  setState((current) => {
-                    const updated = (current || []).map((row) => (row.id === a.id ? { ...row, id: inserted.id } : row));
-                    safeSetLocalStorage(key, updated);
-                    window.dispatchEvent(new CustomEvent("xnet_storage_update", { detail: { key, value: updated } }));
-                    return updated;
-                  });
-                }
-              } catch (innerErr) {
-                console.warn(`[SYNC] Insert ${table} fallback error:`, innerErr.message);
-              }
-            } else {
-              console.warn(`[SYNC] Insert ${table} error:`, e.message);
-            }
+            console.warn(`[SYNC] Insert ${table} error:`, e.message);
           }
         }
 
@@ -731,30 +793,13 @@ export function usePersistState(key, initialValue) {
         for (const u of updatedRows) {
           try {
             const snake = sanitizeForTable(table, toSnake(u));
-            await db.update(table, u.id, snake);
+            await writeWithColumnFallback((p) => db.update(table, u.id, p), snake);
           } catch (e) {
-            // Jika kolom extended belum ada di Supabase, coba update base columns
-            if (table === "pekerjaan" && e.message && /(column.*does not exist|could not find.*column|schema cache)/i.test(e.message)) {
-              try {
-                const baseSnake = sanitizeForTable(table, toSnake(u), true);
-                await db.update(table, u.id, baseSnake);
-              } catch (innerErr) {
-                // Jika row belum ada di cloud Supabase (PGRST116 / 0 rows), otomatis INSERT!
-                if (innerErr.code === "PGRST116" || innerErr.message?.includes("0 rows") || innerErr.message?.includes("no rows")) {
-                  try {
-                    await db.insert(table, sanitizeForTable(table, toSnake(u), true));
-                  } catch (insErr) {
-                    console.warn(`[SYNC] Insert fallback on missing row error:`, insErr.message);
-                  }
-                } else {
-                  console.warn(`[SYNC] Update ${table} fallback error:`, innerErr.message);
-                }
-              }
-            } else if (e.code === "PGRST116" || e.message?.includes("0 rows") || e.message?.includes("no rows")) {
+            if (e.code === "PGRST116" || e.message?.includes("0 rows") || e.message?.includes("no rows")) {
               // Row belum ada di server Supabase! Otomatis INSERT agar data dari perangkat teknisi masuk ke cloud
               try {
                 const snake = sanitizeForTable(table, toSnake(u));
-                await db.insert(table, snake);
+                await writeWithColumnFallback((p) => db.insert(table, p), snake);
               } catch (insErr) {
                 console.warn(`[SYNC] Upsert on missing row error:`, insErr.message);
               }
@@ -775,10 +820,7 @@ export function usePersistState(key, initialValue) {
     setState((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
       safeSetLocalStorage(key, next);
-      window.dispatchEvent(new CustomEvent("xnet_storage_update", { detail: { key, value: next } }));
-      if (liveBroadcast) {
-        try { liveBroadcast.postMessage({ key, value: next }); } catch {}
-      }
+      emitStorageUpdate(key, next);
       syncToSupabase(prev, next);
       return next;
     });

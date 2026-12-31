@@ -615,29 +615,34 @@ export default function TeknisiDashboard() {
 
   // Handle Mark In-Progress (Mulai Jalan / Dikerjakan)
   const handleStartTask = (task) => {
+    if (task.is_started) return;
     const nowIso = new Date().toISOString();
+    const startNote = "Sedang menuju/dikerjakan di lokasi";
     setPekerjaan((prev) =>
-      prev.map((t) =>
-        t.id === task.id
-          ? {
-              ...t,
-              is_started: true,
-              waktu_mulai: nowIso,
-              keterangan: (t.keterangan ? t.keterangan + " · " : "") + "Sedang menuju/dikerjakan di lokasi",
-              timeline: [
-                ...(Array.isArray(t.timeline) ? t.timeline : []),
-                {
-                  timestamp: nowIso,
-                  formattedTime: new Date(nowIso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
-                  action: "Menuju Lokasi Pelanggan",
-                  actor: "Teknisi Lapangan",
-                  color: "blue",
-                  notes: `Teknisi (${t.tim || "Lapangan"}) telah memulai perjalanan menuju lokasi pemasangan/perbaikan.`,
-                },
-              ],
-            }
-          : t
-      )
+      prev.map((t) => {
+        if (t.id !== task.id || t.is_started) return t;
+        const alreadyHasNote = (t.keterangan || "").includes(startNote);
+        return {
+          ...t,
+          status: t.status === "WAITING LIST" ? "DIJADWALKAN" : t.status,
+          is_started: true,
+          waktu_mulai: nowIso,
+          keterangan: alreadyHasNote
+            ? t.keterangan
+            : (t.keterangan ? t.keterangan + " · " : "") + startNote,
+          timeline: [
+            ...(Array.isArray(t.timeline) ? t.timeline : []),
+            {
+              timestamp: nowIso,
+              formattedTime: new Date(nowIso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+              action: "Menuju Lokasi Pelanggan",
+              actor: "Teknisi Lapangan",
+              color: "blue",
+              notes: `Teknisi (${t.tim || "Lapangan"}) telah memulai perjalanan menuju lokasi pemasangan/perbaikan.`,
+            },
+          ],
+        };
+      })
     );
     triggerToast(`Status tugas ${task.pelanggan} diubah: Sedang Dikerjakan.`, "info");
   };
