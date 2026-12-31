@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../lib/supabase";
+import { dataService } from "../services/index.js";
+import { isRestBackend } from "../services/config.js";
 import ConfirmModal from "../components/ConfirmModal";
 import {
   Users,
@@ -129,11 +131,17 @@ export default function ManajemenUser() {
   async function fetchUsers() {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .order("created_at", { ascending: true });
-      if (error) throw error;
+      let data = [];
+      if (isRestBackend()) {
+        data = await dataService.fetchAll("profiles");
+      } else {
+        const res = await supabase
+          .from("profiles")
+          .select("*")
+          .order("created_at", { ascending: true });
+        if (res.error) throw res.error;
+        data = res.data || [];
+      }
 
       // Merge dengan cache izin lokal agar role teknisi & tim tetap tampil akurat
       const merged = (data || []).map((u) => {

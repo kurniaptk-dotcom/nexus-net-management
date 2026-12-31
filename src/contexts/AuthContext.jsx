@@ -1,10 +1,23 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { supabase, createUnpersistedClient } from "../lib/supabase";
+import { isRestBackend, API_BASE_URL, AUTH_TOKEN_STORAGE_KEY } from "../services/config.js";
 
 const AuthContext = createContext(null);
 const IS_DEMO_MODE =
   typeof import.meta !== "undefined" &&
   import.meta.env?.VITE_ENABLE_DEMO_MODE === "true";
+
+function getRestBaseUrl() {
+  return (API_BASE_URL || "/api").replace(/\/+$/, "");
+}
+
+function getRestToken() {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -74,6 +87,31 @@ export function AuthProvider({ children }) {
       localStorage.removeItem("nexus_demo_session");
     }
 
+    if (isRestBackend()) {
+      const token = getRestToken();
+      if (!token) {
+        if (!cachedDemo) setLoading(false);
+        return;
+      }
+      fetch(`${getRestBaseUrl()}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+            setUser(null);
+            setProfile(null);
+            return;
+          }
+          const data = await res.json();
+          setUser(data.user);
+          setProfile(data.profile);
+        })
+        .catch((e) => console.error("[AUTH] REST session error:", e))
+        .finally(() => setLoading(false));
+      return;
+    }
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       console.log('[AUTH] Session:', session ? 'found' : 'none');
       if (session?.user) {
@@ -103,6 +141,20 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function signUp(email, password, fullName, role = "user", allowedMenus = null, tim = "") {
+    if (isRestBackend()) {
+      const resp = await fetch(`${getRestBaseUrl()}/admin-users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getRestToken()}`,
+        },
+        body: JSON.stringify({ email, password, fullName, role, allowedMenus, tim }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body?.error || `Gagal membuat akun (HTTP ${resp.status})`);
+      return body;
+    }
+
     // Gunakan unpersisted client agar sesi admin saat ini tidak terganti oleh user baru
     const client = profile?.role === "admin" ? createUnpersistedClient() : supabase;
 
@@ -255,6 +307,21 @@ export function AuthProvider({ children }) {
     }
 
     try {
+      if (isRestBackend()) {
+        const resp = await fetch(`${getRestBaseUrl()}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: cleanEmail, password }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data?.error || "Invalid login credentials");
+        localStorage.removeItem("nexus_demo_session");
+        localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, data.token);
+        setUser(data.user);
+        setProfile(data.profile);
+        return data;
+      }
+
       // 1. Coba login ke cloud Supabase dengan target email
       let res = await supabase.auth.signInWithPassword({ email: targetEmail, password });
       
@@ -303,19 +370,37 @@ export function AuthProvider({ children }) {
 
   async function signOut() {
     localStorage.removeItem("nexus_demo_session");
-    try {
-      await supabase.auth.signOut();
-    } catch  {}
+    localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    if (!isRestBackend()) {
+      try {
+        await supabase.auth.signOut();
+      } catch  {}
+    }
     setUser(null);
     setProfile(null);
   }
 
   async function deleteUser(userId) {
+    if (isRestBackend()) {
+      return deleteUserCompletely(userId);
+    }
     const { error } = await supabase.from("profiles").delete().eq("id", userId);
     if (error) throw error;
   }
 
   async function deleteUserCompletely(userId) {
+    if (isRestBackend()) {
+      const resp = await fetch(`${getRestBaseUrl()}/admin-users?userId=${encodeURIComponent(userId)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${getRestToken()}` },
+      });
+      if (!resp.ok) {
+        const body = await resp.json().catch(() => ({}));
+        throw new Error(body?.error || `Gagal menghapus user (HTTP ${resp.status})`);
+      }
+      return;
+    }
+
     // 1. Prioritaskan penghapusan penuh (profiles + auth.users) via Vercel API server-side
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -341,6 +426,24 @@ export function AuthProvider({ children }) {
   }
 
   async function updateProfile(userId, updates) {
+    if (isRestBackend()) {
+      const resp = await fetch(`${getRestBaseUrl()}/admin-users`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getRestToken()}`,
+        },
+        body: JSON.stringify({ userId, updates }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body?.error || `Gagal memperbarui profil (HTTP ${resp.status})`);
+      const savedData = body.data || updates;
+      if (userId === user?.id) {
+        setProfile((prev) => ({ ...prev, ...savedData }));
+      }
+      return savedData;
+    }
+
     let savedData = null;
     try {
       const { data, error } = await supabase.from("profiles").update(updates).eq("id", userId).select().single();

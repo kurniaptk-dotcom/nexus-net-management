@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { db, supabase } from "../lib/supabase";
+import { supabase } from "../lib/supabase";
+import { dataService as db } from "../services/index.js";
+import { isRestBackend } from "../services/config.js";
 
 // Global BroadcastChannel for instant sub-millisecond tab-to-tab & PWA synchronization
 const liveBroadcast = typeof window !== "undefined" && typeof BroadcastChannel !== "undefined"
@@ -622,9 +624,9 @@ export function usePersistState(key, initialValue) {
     return () => { cancelled = true; };
   }, [table, key, initialValue]);
 
-  // Real-time: daftar ke channel bersama per tabel (bukan 1 channel per komponen)
+  // Real-time: daftar ke channel bersama per tabel (khusus provider Supabase; REST memakai polling 20s + on-focus)
   useEffect(() => {
-    if (!table) return;
+    if (!table || isRestBackend()) return;
 
     const listener = (payload) => {
       if (payload.eventType === "INSERT") {

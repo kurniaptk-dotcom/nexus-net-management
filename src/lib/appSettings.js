@@ -1,4 +1,6 @@
 import { supabase } from "./supabase.js";
+import { dataService } from "../services/index.js";
+import { isRestBackend } from "../services/config.js";
 
 export const APP_SETTINGS_KEY = "xnet_app_settings";
 
@@ -53,6 +55,12 @@ function rowToSettings(row) {
 
 export async function syncAppSettingsFromCloud() {
   try {
+    if (isRestBackend()) {
+      const rows = await dataService.fetchAll("app_settings");
+      const found = Array.isArray(rows) ? rows.find((r) => r.id === "default") || rows[0] : null;
+      if (!found) return loadAppSettings();
+      return saveAppSettings(rowToSettings(found));
+    }
     const { data, error } = await supabase
       .from("app_settings")
       .select("*")
@@ -67,21 +75,23 @@ export async function syncAppSettingsFromCloud() {
 
 export async function saveAppSettingsToCloud(next) {
   const savedLocal = saveAppSettings(next);
+  const payload = {
+    id: "default",
+    company_name: savedLocal.companyName,
+    admin_whatsapp: savedLocal.adminWhatsapp,
+    cutoff_hour: Number(savedLocal.cutoffHour),
+    cutoff_minute: Number(savedLocal.cutoffMinute),
+    monthly_target_tasks: Number(savedLocal.monthlyTargetTasks),
+    spk_prefix: savedLocal.spkPrefix,
+    google_earth_doc_id: savedLocal.googleEarthDocId,
+    updated_at: new Date().toISOString(),
+  };
   try {
-    const { error } = await supabase.from("app_settings").upsert(
-      {
-        id: "default",
-        company_name: savedLocal.companyName,
-        admin_whatsapp: savedLocal.adminWhatsapp,
-        cutoff_hour: Number(savedLocal.cutoffHour),
-        cutoff_minute: Number(savedLocal.cutoffMinute),
-        monthly_target_tasks: Number(savedLocal.monthlyTargetTasks),
-        spk_prefix: savedLocal.spkPrefix,
-        google_earth_doc_id: savedLocal.googleEarthDocId,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" }
-    );
+    if (isRestBackend()) {
+      await dataService.upsert("app_settings", [payload], "id");
+      return { settings: savedLocal, syncedCloud: true };
+    }
+    const { error } = await supabase.from("app_settings").upsert(payload, { onConflict: "id" });
     return { settings: savedLocal, syncedCloud: !error };
   } catch {
     return { settings: savedLocal, syncedCloud: false };
