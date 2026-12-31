@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { dataService } from "../services/index.js";
 
 /**
  * Cloud Synchronization Engine (Nexus Net Management)
@@ -104,13 +104,11 @@ export async function syncAllOperationalData(onProgress) {
         localData = [];
       }
 
-      // 2. Ambil data server Supabase
-      const { data: remoteRows, error: fetchError } = await supabase
-        .from(table)
-        .select("*")
-        .order("id", { ascending: true });
-
-      if (fetchError) {
+      // 2. Ambil data server (Cloudflare D1 / Supabase sesuai provider aktif)
+      let remoteRows = [];
+      try {
+        remoteRows = await dataService.fetchAll(table);
+      } catch (fetchError) {
         console.warn(`[CLOUD SYNC] Gagal fetch tabel ${table}:`, fetchError.message);
         continue;
       }
@@ -131,12 +129,12 @@ export async function syncAllOperationalData(onProgress) {
       let uploadedForTable = 0;
       const uploadedMap = new Map(); // oldTempId -> newServerRow
 
-      // Upload item lokal yang dibuat saat offline ke Supabase
+      // Upload item lokal yang dibuat saat offline ke server
       for (const item of localUnsynced.slice(0, 50)) {
         try {
           const payload = sanitizeForUpload(table, item);
-          const { data: inserted, error: insErr } = await supabase.from(table).insert(payload).select().single();
-          if (!insErr && inserted && inserted.id) {
+          const inserted = await dataService.insert(table, payload);
+          if (inserted && inserted.id) {
             uploadedForTable++;
             uploadedMap.set(item.id, inserted);
           }
