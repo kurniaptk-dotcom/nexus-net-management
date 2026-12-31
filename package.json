@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:cf": "node -e \"process.env.VITE_BACKEND_PROVIDER='rest'; process.env.VITE_API_BASE_URL='/api'; require('child_process').execSync('npx vite build', { stdio: 'inherit' });\"",
+    "deploy:cf": "npm run build:cf && npx wrangler deploy",
     "test": "node tests/unit.test.js",
     "lint": "oxlint",
     "preview": "vite preview"

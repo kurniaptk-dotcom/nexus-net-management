@@ -3,6 +3,7 @@ import { Radio, Wifi, WifiOff, RefreshCw, Database, CloudUpload, ArrowUpDown, Lo
 import { useRealtimeStatus, usePersistState } from "../hooks/usePersistState";
 import { countPendingOfflinePhotos, flushPendingOfflineEvidence } from "../lib/offlineSyncQueue";
 import { syncAllOperationalData } from "../lib/cloudSync";
+import { isRestBackend } from "../services/config.js";
 import { pekerjaanList } from "../data/mockData";
 
 export default function RealtimeStatusBadge() {
@@ -88,6 +89,16 @@ export default function RealtimeStatusBadge() {
         description: "Tidak ada koneksi internet",
         icon: WifiOff,
         ping: false,
+      };
+    }
+    if (isRestBackend()) {
+      return {
+        dotClass: "bg-emerald-500",
+        badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100",
+        label: "Cloud Live",
+        description: "Terhubung ke Cloudflare D1 & R2",
+        icon: Radio,
+        ping: true,
       };
     }
     if (overallStatus === "CONNECTED") {

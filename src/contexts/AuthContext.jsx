@@ -490,6 +490,9 @@ export function AuthProvider({ children }) {
   }
 
   async function resetPassword(email) {
+    if (isRestBackend()) {
+      throw new Error("Reset password mandiri via email belum aktif. Silakan hubungi Administrator untuk mereset password melalui menu Manajemen User.");
+    }
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/login`,
     });
@@ -497,8 +500,63 @@ export function AuthProvider({ children }) {
     return data;
   }
 
+  async function changePassword(currentPassword, newPassword) {
+    if (isRestBackend()) {
+      const resp = await fetch(`${getRestBaseUrl()}/auth/change-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getRestToken()}`,
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body?.error || `Gagal mengganti password (HTTP ${resp.status})`);
+      return body;
+    }
+    const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    return data;
+  }
+
+  async function adminResetPassword(userId, newPassword) {
+    if (!newPassword || String(newPassword).length < 6) {
+      throw new Error("Password baru minimal 6 karakter.");
+    }
+    const token = isRestBackend()
+      ? getRestToken()
+      : (await supabase.auth.getSession())?.data?.session?.access_token;
+    const baseUrl = isRestBackend() ? getRestBaseUrl() : "/api";
+    const resp = await fetch(`${baseUrl}/admin-users`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token || ""}`,
+      },
+      body: JSON.stringify({ userId, password: newPassword }),
+    });
+    const body = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(body?.error || `Gagal mereset password (HTTP ${resp.status})`);
+    return body;
+  }
+
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut, deleteUser, deleteUserCompletely, updateProfile, resetPassword }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        profile,
+        loading,
+        signIn,
+        signUp,
+        signOut,
+        deleteUser,
+        deleteUserCompletely,
+        updateProfile,
+        resetPassword,
+        changePassword,
+        adminResetPassword,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

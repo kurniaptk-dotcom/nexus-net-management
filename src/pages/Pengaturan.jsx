@@ -9,7 +9,9 @@ import {
   ShieldAlert,
   CheckCircle2,
   Trash2,
+  KeyRound,
 } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 import {
   DEFAULT_APP_SETTINGS,
   loadAppSettings,
@@ -40,9 +42,12 @@ const CACHE_KEYS_TO_CLEAR = [
 ];
 
 export default function Pengaturan() {
+  const { changePassword } = useAuth();
   const [form, setForm] = useState(loadAppSettings);
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmResetCache, setConfirmResetCache] = useState(false);
+  const [pwdForm, setPwdForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
+  const [savingPwd, setSavingPwd] = useState(false);
 
   const backendProvider = getBackendProvider();
 
@@ -82,6 +87,32 @@ export default function Pengaturan() {
     const { settings: reset } = await saveAppSettingsToCloud(DEFAULT_APP_SETTINGS);
     setForm(reset);
     showToast("Pengaturan dikembalikan ke standar awal.", "info");
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (!pwdForm.currentPassword || !pwdForm.newPassword) {
+      showToast("Password lama dan baru wajib diisi.", "warning");
+      return;
+    }
+    if (pwdForm.newPassword.length < 6) {
+      showToast("Password baru minimal 6 karakter.", "warning");
+      return;
+    }
+    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+      showToast("Konfirmasi password baru tidak cocok.", "error");
+      return;
+    }
+    setSavingPwd(true);
+    try {
+      await changePassword(pwdForm.currentPassword, pwdForm.newPassword);
+      setPwdForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      showToast("Password akun Anda berhasil diperbarui!", "success");
+    } catch (err) {
+      showToast(err?.message || "Gagal mengganti password.", "error");
+    } finally {
+      setSavingPwd(false);
+    }
   };
 
   const executeResetCache = () => {
@@ -242,6 +273,70 @@ export default function Pengaturan() {
           >
             <Save className="w-3.5 h-3.5 text-[#F59E0B]" />
             <span>Simpan Pengaturan</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Ganti Password Akun Sendiri */}
+      <form onSubmit={handleChangePassword} className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-sm space-y-4">
+        <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+          <KeyRound className="w-4 h-4 text-amber-600" />
+          <h2 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+            Keamanan Akun (Ganti Password)
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label htmlFor="pwd-current" className="block text-xs font-bold text-slate-700 mb-1.5">
+              Password Saat Ini
+            </label>
+            <input
+              id="pwd-current"
+              type="password"
+              autoComplete="current-password"
+              value={pwdForm.currentPassword}
+              onChange={(e) => setPwdForm({ ...pwdForm, currentPassword: e.target.value })}
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white outline-none"
+              placeholder="••••••••"
+            />
+          </div>
+          <div>
+            <label htmlFor="pwd-new" className="block text-xs font-bold text-slate-700 mb-1.5">
+              Password Baru (Min. 6)
+            </label>
+            <input
+              id="pwd-new"
+              type="password"
+              autoComplete="new-password"
+              value={pwdForm.newPassword}
+              onChange={(e) => setPwdForm({ ...pwdForm, newPassword: e.target.value })}
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white outline-none"
+              placeholder="••••••••"
+            />
+          </div>
+          <div>
+            <label htmlFor="pwd-confirm" className="block text-xs font-bold text-slate-700 mb-1.5">
+              Ulangi Password Baru
+            </label>
+            <input
+              id="pwd-confirm"
+              type="password"
+              autoComplete="new-password"
+              value={pwdForm.confirmPassword}
+              onChange={(e) => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })}
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white outline-none"
+              placeholder="••••••••"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={savingPwd}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#0D1B4A] hover:bg-[#152763] rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <KeyRound className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <span>{savingPwd ? "Menyimpan..." : "Perbarui Password"}</span>
           </button>
         </div>
       </form>

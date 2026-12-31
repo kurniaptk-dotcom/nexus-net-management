@@ -2,6 +2,7 @@
 // Cloudflare Worker Backend — Nexus Net Management (XNET WiFi Manager)
 // Full-stack 1-roof backend: Auth (JWT + PBKDF2), D1 CRUD, R2 Storage, GIS API
 // ==============================================================================
+import { checkTablePermission } from "./rbac.js";
 
 const JSON_COLUMNS = new Set([
   "evidence",
@@ -455,6 +456,30 @@ export default {
         return jsonResponse({ error: "Unauthorized. Silakan login terlebih dahulu." }, 401);
       }
 
+      // 4b. Change Own Password (Authenticated user)
+      if (pathname === "/api/auth/change-password" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const currentPassword = String(body.currentPassword || "");
+        const newPassword = String(body.newPassword || "");
+        if (!currentPassword || !newPassword) {
+          return jsonResponse({ error: "Password lama dan password baru wajib diisi." }, 400);
+        }
+        if (newPassword.length < 6) {
+          return jsonResponse({ error: "Password baru minimal 6 karakter." }, 400);
+        }
+        const userRow = await env.DB.prepare("SELECT * FROM profiles WHERE id = ?").bind(currentUser.id).first();
+        if (!userRow) return jsonResponse({ error: "Akun tidak ditemukan." }, 404);
+        const valid = await verifyPassword(currentPassword, userRow.password_hash);
+        if (!valid) {
+          return jsonResponse({ error: "Password lama tidak sesuai." }, 400);
+        }
+        const nextHash = await hashPassword(newPassword);
+        await env.DB.prepare("UPDATE profiles SET password_hash = ?, updated_at = datetime('now') WHERE id = ?")
+          .bind(nextHash, currentUser.id)
+          .run();
+        return jsonResponse({ success: true, message: "Password berhasil diperbarui." });
+      }
+
       // 5. R2 Storage Upload
       if (pathname === "/api/storage/upload" && request.method === "POST") {
         const formData = await request.formData();
@@ -552,6 +577,12 @@ export default {
       const allowedCols = TABLE_COLUMNS[table];
       if (!allowedCols) {
         return jsonResponse({ error: `Endpoint tidak ditemukan: ${pathname}` }, 404);
+      }
+
+      // Server-side RBAC check
+      const perm = checkTablePermission(currentUser.role, table, request.method);
+      if (!perm.allowed) {
+        return jsonResponse({ error: perm.reason || "Akses ditolak." }, 403);
       }
 
       // GET /api/:table

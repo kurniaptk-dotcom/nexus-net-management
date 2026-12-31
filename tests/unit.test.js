@@ -913,6 +913,27 @@ test("services layer - defaults cleanly to supabase backend provider", async () 
   assert.strictEqual(typeof storageService.uploadFile, "function");
 });
 
+test("Cloudflare Worker RBAC - enforces role permissions on table mutations", async () => {
+  const { checkTablePermission } = await import("../worker/rbac.js");
+
+  // Admin: full access
+  assert.strictEqual(checkTablePermission("admin", "app_settings", "POST").allowed, true);
+  assert.strictEqual(checkTablePermission("admin", "pelanggan_radius", "DELETE").allowed, true);
+
+  // Teknisi: allowed to read any table & update pekerjaan/gangguan, blocked from DELETE and master tables
+  assert.strictEqual(checkTablePermission("teknisi", "pelanggan_radius", "GET").allowed, true);
+  assert.strictEqual(checkTablePermission("teknisi", "pekerjaan", "PATCH").allowed, true);
+  assert.strictEqual(checkTablePermission("teknisi", "pekerjaan", "DELETE").allowed, false);
+  assert.strictEqual(checkTablePermission("teknisi", "pelanggan_radius", "DELETE").allowed, false);
+  assert.strictEqual(checkTablePermission("teknisi", "app_settings", "POST").allowed, false);
+  assert.strictEqual(checkTablePermission("teknisi", "leads", "POST").allowed, false);
+
+  // Operator (user): allowed on operational tables, blocked on admin-only tables
+  assert.strictEqual(checkTablePermission("user", "leads", "POST").allowed, true);
+  assert.strictEqual(checkTablePermission("user", "app_settings", "POST").allowed, false);
+  assert.strictEqual(checkTablePermission("user", "tim", "DELETE").allowed, false);
+});
+
 
 
 

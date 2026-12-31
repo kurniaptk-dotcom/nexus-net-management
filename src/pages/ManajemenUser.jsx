@@ -61,7 +61,7 @@ const COLOR_OPTIONS = [
 ];
 
 export default function ManajemenUser() {
-  const { profile, signUp, deleteUser, deleteUserCompletely, updateProfile } = useAuth();
+  const { profile, signUp, deleteUser, deleteUserCompletely, updateProfile, adminResetPassword } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [teamList] = usePersistState("xnet_tim", initialTimData);
@@ -255,6 +255,7 @@ export default function ManajemenUser() {
       role: userRole,
       allowed_menus: allowed,
       tim: userTeam,
+      new_password: "",
     });
     setEditError("");
   }
@@ -279,6 +280,10 @@ export default function ManajemenUser() {
         allowed_menus: editForm.allowed_menus,
         tim: editForm.tim || "",
       });
+
+      if (editForm.new_password && editForm.new_password.trim()) {
+        await adminResetPassword(editingUser.id, editForm.new_password.trim());
+      }
 
       setUsers((prev) =>
         prev.map((u) =>
@@ -561,14 +566,16 @@ WHERE role = 'teknisi';`;
             <span>+ Tambah Role Baru</span>
           </button>
 
-          <button
-            onClick={() => setShowSqlModal(true)}
-            className="flex items-center justify-center gap-1.5 bg-white hover:bg-gray-50 text-gray-700 px-3 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 transition-all cursor-pointer"
-            title="Script SQL untuk Supabase Cloud"
-          >
-            <Database className="w-4 h-4 text-emerald-600" />
-            <span className="hidden sm:inline">Script SQL</span>
-          </button>
+          {!isRestBackend() && (
+            <button
+              onClick={() => setShowSqlModal(true)}
+              className="flex items-center justify-center gap-1.5 bg-white hover:bg-gray-50 text-gray-700 px-3 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 transition-all cursor-pointer"
+              title="Script SQL untuk Supabase Cloud"
+            >
+              <Database className="w-4 h-4 text-emerald-600" />
+              <span className="hidden sm:inline">Script SQL</span>
+            </button>
+          )}
 
           <button
             onClick={() => {
@@ -974,6 +981,21 @@ WHERE role = 'teknisi';`;
                   value={editForm.full_name}
                   onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
                   placeholder="Nama Pengguna"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#F59E0B]/50 focus:border-[#F59E0B] outline-none font-medium"
+                />
+              </div>
+
+              {/* Reset Password Baru (Opsional, Admin Only) */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                  Reset Password Baru <span className="text-gray-400 font-normal normal-case">(Opsional, min. 6 karakter)</span>
+                </label>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={editForm.new_password || ""}
+                  onChange={(e) => setEditForm({ ...editForm, new_password: e.target.value })}
+                  placeholder="Kosongkan jika tidak ingin mengganti password"
                   className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#F59E0B]/50 focus:border-[#F59E0B] outline-none font-medium"
                 />
               </div>
