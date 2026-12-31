@@ -95,7 +95,10 @@ export const DEFAULT_TEAMS = [
  */
 export function formatPhoneWa(phone) {
   if (!phone) return "";
-  let clean = String(phone).replace(/[^0-9]/g, "");
+  // Jika satu sel berisi lebih dari satu nomor (misal "0895... (6288...)"), ambil nomor pertama
+  const primary = String(phone).split(/[(/,;]|\batau\b/i)[0].trim();
+  let clean = primary.replace(/[^0-9]/g, "");
+  if (!clean) return "";
   if (clean.startsWith("0")) {
     clean = "62" + clean.substring(1);
   } else if (!clean.startsWith("62")) {

@@ -1544,11 +1544,11 @@ export default function TeknisiDashboard() {
                       NIK: {activePersonil?.nik || `TKN-00${activePersonil?.id || 1}`}
                     </span>
                     {isSupervisor && (
-                      <div className="relative inline-flex items-center shrink-0">
+                      <div className="relative inline-flex items-center max-w-full min-w-0">
                         <select
                           value={activePersonil?.id || 1}
                           onChange={(e) => setSelectedPersonilId(Number(e.target.value))}
-                          className="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-0.5 pr-5 rounded-full border border-amber-300/80 outline-none cursor-pointer appearance-none transition-colors"
+                          className="max-w-full truncate text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-0.5 pr-5 rounded-full border border-amber-300/80 outline-none cursor-pointer appearance-none transition-colors"
                           title="Ganti personil yang ditinjau"
                         >
                           {personilList.map((p) => (
@@ -1657,11 +1657,11 @@ export default function TeknisiDashboard() {
                 </div>
                 {/* Teks Lengkap Desktop */}
                 <p className="hidden sm:block text-[11px] text-slate-600 mt-0.5">
-                  Pastikan seluruh SPK yang dikerjakan hari ini telah dilampirkan minimal 1 foto bukti fisik sebelum jam 9 malam agar komisi divalidasi dan performa tercatat tepat waktu.
+                  Pastikan seluruh SPK yang dikerjakan hari ini telah dilampirkan minimal 1 foto bukti fisik sebelum pukul {cutoffConfig.label} WIB agar komisi divalidasi dan performa tercatat tepat waktu.
                 </p>
                 {/* Teks Ringkas Mobile */}
                 <p className="sm:hidden text-[10px] text-slate-500 mt-0.5 truncate">
-                  Lampirkan foto bukti fisik sebelum jam 9 malam agar komisi disahkan.
+                  Lampirkan foto bukti fisik sebelum pukul {cutoffConfig.label} WIB agar komisi disahkan.
                 </p>
               </div>
 

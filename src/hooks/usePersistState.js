@@ -690,11 +690,21 @@ export function usePersistState(key, initialValue) {
               });
             }
           } catch (e) {
-            // Auto fallback jika database Supabase belum menjalankan SQL migrasi kolom extended
-            if (table === "pekerjaan" && e.message && /(column.*does not exist|could not find.*column|schema cache)/i.test(e.message)) {
+            // Auto fallback jika database Supabase belum menjalankan SQL migrasi kolom baru
+            if (e.message && /(column.*does not exist|could not find.*column|schema cache)/i.test(e.message)) {
               try {
-                const baseSnake = sanitizeForTable(table, toSnake(a), true);
-                const inserted = await db.insert(table, baseSnake);
+                let fallbackPayload =
+                  table === "pekerjaan"
+                    ? sanitizeForTable(table, toSnake(a), true)
+                    : { ...sanitizeForTable(table, toSnake(a)) };
+                // Hapus kolom yang belum ada di skema Supabase lalu coba ulang
+                const missingColMatch =
+                  e.message.match(/Could not find the '([^']+)' column/i) ||
+                  e.message.match(/column "([^"]+)"/i);
+                if (missingColMatch?.[1]) {
+                  delete fallbackPayload[missingColMatch[1]];
+                }
+                const inserted = await db.insert(table, fallbackPayload);
                 if (inserted && inserted.id) {
                   setState((current) => {
                     const updated = (current || []).map((row) => (row.id === a.id ? { ...row, id: inserted.id } : row));
