@@ -316,12 +316,28 @@ export function AuthProvider({ children }) {
   }
 
   async function deleteUserCompletely(userId) {
+    // 1. Prioritaskan penghapusan penuh (profiles + auth.users) via Vercel API server-side
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (accessToken) {
+        const resp = await fetch(`/api/admin-users?userId=${encodeURIComponent(userId)}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (resp.ok) {
+          return;
+        }
+        const errBody = await resp.json().catch(() => ({}));
+        console.warn("[AUTH] /api/admin-users fallback:", errBody?.error || resp.status);
+      }
+    } catch (apiErr) {
+      console.warn("[AUTH] /api/admin-users unreachable, fallback to profiles delete:", apiErr?.message);
+    }
+
+    // 2. Fallback: hapus dari tabel profiles jika SUPABASE_SERVICE_ROLE_KEY belum dipasang di Vercel
     const profileError = await supabase.from("profiles").delete().eq("id", userId);
     if (profileError.error) throw profileError.error;
-    const { error } = await supabase.auth.admin.deleteUser(userId);
-    if (error) {
-      console.warn("Could not delete auth user (need service role):", error.message);
-    }
   }
 
   async function updateProfile(userId, updates) {
