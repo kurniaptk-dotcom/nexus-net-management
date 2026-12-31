@@ -952,27 +952,15 @@ export default function PelangganRadius() {
         </div>
       )}
 
-      {/* Modal Terpadu Penugasan Teknisi (SPK) */}
-      <DispatchTaskModal
-        isOpen={Boolean(selectedCustomer)}
-        onClose={() => setSelectedCustomer(null)}
-        initialData={selectedCustomer || {}}
-        onSave={handleSaveDispatch}
-        odpList={odpList}
-        pelangganList={pelangganList}
-        timList={timList}
-        taskList={pekerjaan}
-      />
-
       {/* Modal Konfirmasi Hapus Pelanggan */}
       <ConfirmModal
         isOpen={Boolean(deleteTargetCustomer)}
         title="Hapus Data Pelanggan"
         message={`Apakah Anda yakin ingin menghapus data pelanggan "${deleteTargetCustomer?.nama}" (${deleteTargetCustomer?.id_pelanggan})? Tindakan ini akan menghapus pelanggan dari daftar.`}
         confirmText="Hapus Pelanggan"
-        confirmType="danger"
+        variant="danger"
         onConfirm={executeDeleteCustomer}
-        onCancel={() => setDeleteTargetCustomer(null)}
+        onClose={() => setDeleteTargetCustomer(null)}
       />
     </div>
   );

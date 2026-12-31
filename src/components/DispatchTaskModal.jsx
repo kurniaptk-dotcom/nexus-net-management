@@ -355,7 +355,7 @@ function DispatchTaskModalContent({
       janji_jam: (form.janji_jam || "").trim(),
       id: initialData.id || Date.now(),
       spk_no: spkNo,
-      status: initialData.status || "WAITING LIST",
+      status: initialData.status || (form.tim ? "DIJADWALKAN" : "WAITING LIST"),
       created_at: initialData.created_at || new Date().toISOString(),
       timeline: Array.isArray(initialData.timeline) && initialData.timeline.length > 0
         ? [
@@ -364,7 +364,7 @@ function DispatchTaskModalContent({
               timestamp: new Date().toISOString(),
               action: "SPK Diperbarui",
               actor: "CS / Dispatcher",
-              status: initialData.status || "WAITING LIST",
+              status: initialData.status || (form.tim ? "DIJADWALKAN" : "WAITING LIST"),
               color: "blue",
               notes: `Jadwal: ${form.tanggal || "-"} (${form.sesi || "Reguler"}${form.janji_jam ? ` - Janji: ${form.janji_jam}` : ""}). Ditugaskan ke ${form.tim}.`,
             },
@@ -374,7 +374,7 @@ function DispatchTaskModalContent({
               timestamp: new Date().toISOString(),
               action: "SPK Diterbitkan",
               actor: "CS / Dispatcher",
-              status: "WAITING LIST",
+              status: form.tim ? "DIJADWALKAN" : "WAITING LIST",
               color: "blue",
               notes: `SPK ${spkNo} diterbitkan untuk pekerjaan ${form.jenis}. Dijadwalkan tanggal ${form.tanggal || "-"} (${form.sesi || "Reguler"}${form.janji_jam ? ` - Janji: ${form.janji_jam}` : ""}) ke Tim ${form.tim}.`,
             },
@@ -386,20 +386,6 @@ function DispatchTaskModalContent({
     };
 
     onSave(payload, action === "wa" || action === true);
-
-    try {
-      const currentRaw = localStorage.getItem("xnet_pekerjaan");
-      const currentList = currentRaw ? JSON.parse(currentRaw) : (taskList || []);
-      const updatedList = [payload, ...currentList.filter((t) => t.id !== payload.id)];
-      localStorage.setItem("xnet_pekerjaan", JSON.stringify(updatedList));
-      window.dispatchEvent(
-        new CustomEvent("xnet_storage_update", {
-          detail: { key: "xnet_pekerjaan", value: updatedList },
-        })
-      );
-    } catch (e) {
-      console.warn("[DISPATCH SYNC EVENT]", e);
-    }
 
     if (action === "copy") {
       const textToCopy = formatSpkWaText({ ...payload, spk_no: spkNo }, spkNo);
